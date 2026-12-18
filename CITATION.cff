@@ -1,8 +1,8 @@
 cff-version: 1.2.0
-message: "Please cite the accompanying preprint using the preferred citation."
+message: "Please cite the accompanying preprint using the preferred citation. The concept DOI covers all releases."
 type: software
-title: "The Dimension Exponent of Adversarial Bandit Convex Optimization"
-version: "v1.0.0"
+title: "A Dimension Gap in Bandit Convex Optimization: Stochastic versus Adversarial Regret"
+version: "2.0.0"
 date-released: "2026-12-19"
 authors:
   - given-names: Qian
@@ -17,18 +17,19 @@ contact:
     family-names: Peng
     email: qianpeng@student.unimelb.edu.au
 abstract: >-
-  Reproducible numerical and exact arithmetic checks for a sequential-cap
-  lower bound on expected static regret in one-point bandit convex optimization.
+  Standalone checks for oblivious lower bounds, one-point smoothing,
+  and a bounded stochastic upper bound for bandit convex optimization
+  on the Euclidean unit ball, including exceptional-path regressions.
 keywords:
   - bandit convex optimization
   - minimax regret
   - oblivious adversaries
-  - online learning
-  - lower bounds
+  - stochastic optimization
+  - one-point feedback
 preferred-citation:
   type: unpublished
   status: preprint
-  title: "The Dimension Exponent of Adversarial Bandit Convex Optimization"
+  title: "A Dimension Gap in Bandit Convex Optimization: Stochastic versus Adversarial Regret"
   authors:
     - given-names: Qian
       family-names: Peng
@@ -39,4 +40,9 @@ preferred-citation:
       orcid: "https://orcid.org/0009-0008-3096-1669"
   year: 2026
   date-published: "2026-12-19"
-  version: "v1.0.0"
+  version: "2.0.0"
+  identifiers:
+    - type: doi
+      value: "10.5281/zenodo.25394601"
+      description: "Concept DOI covering all versions of the preprint."
+  notes: "Previous version 1.0.0: 10.5281/zenodo.25394602."

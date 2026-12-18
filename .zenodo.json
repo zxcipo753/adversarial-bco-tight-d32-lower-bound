@@ -1,8 +1,8 @@
 {
-  "title": "The Dimension Exponent of Adversarial Bandit Convex Optimization",
+  "title": "A Dimension Gap in Bandit Convex Optimization: Stochastic versus Adversarial Regret",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "version": "v1.0.0",
+  "version": "2.0.0",
   "publication_date": "2026-12-19",
   "language": "eng",
   "creators": [
@@ -15,13 +15,25 @@
       "orcid": "0009-0008-3096-1669"
     }
   ],
-  "description": "We prove a lower bound of (10^-4 / 192) sqrt(eta) d^(3/2) sqrt(T) on minimax expected static regret for one-point bandit convex optimization on the Euclidean unit ball. For every fixed 0 < eta <= 1 and integer d >= max{4096, 256/eta}, the bound holds for every integer T >= ceil(d^(4+eta)), without an upper cutoff. The adversary fixes the entire sequence before play. The convex losses are bounded in [0,1], are 1/8-Lipschitz, and have a common minimizer. Sequential hidden directions, caps in the dual ball and geometrically decreasing comparator coordinates yield the lower bound without a logarithmic loss. The preprint includes a separate all-horizons bound and a standalone verification script.",
+  "description": "We compare expected static regret for one-point convex bandits on the Euclidean unit ball under deterministic oblivious schedules and independent draws from a single law. For fixed 0 < eta <= 1, d >= max{4096, 256/eta} and T >= ceil(d^(4+eta)), an oblivious law forces regret at least (10^-4/192) sqrt(eta) d^(3/2) sqrt(T), even for 1/8-Lipschitz losses with a common minimizer. Geometric weights yield an improved lower bound at T = d^4, and a vanishing-density kernel gives the exact order d^(11/4) at T = d^3. For i.i.d. convex losses in [0,1] we prove a d^(17/12) sqrt(T) upper bound up to logarithms against the realized comparator without assuming Lipschitz continuity. The stochastic-to-adversarial ratio tends to zero on polynomial horizons T >= d^(11/3+epsilon) for each fixed epsilon > 0. The bundle includes self-contained proofs and a standalone verification program.",
   "keywords": [
     "bandit convex optimization",
     "minimax regret",
     "oblivious adversaries",
-    "online learning",
-    "lower bounds"
+    "stochastic optimization",
+    "one-point feedback"
   ],
-  "notes": "Corresponding author: Qian Peng (qianpeng@student.unimelb.edu.au)."
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.25394601",
+      "scheme": "doi",
+      "relation": "isVersionOf"
+    },
+    {
+      "identifier": "10.5281/zenodo.25394602",
+      "scheme": "doi",
+      "relation": "isNewVersionOf"
+    }
+  ],
+  "notes": "Corresponding author: Qian Peng (qianpeng@student.unimelb.edu.au). Concept DOI: 10.5281/zenodo.25394601. Previous version 1.0.0: 10.5281/zenodo.25394602."
 }
