@@ -204,7 +204,7 @@ def check_geometry(body, star, blocks, rows, rng):
     print(f"Geometry: {comparisons} realized Jensen tests; {caps} cap gaps; {masks} masked probes; {flips} flips")
 
 
-def check_loss_scale(star, blocks):
+def check_loss_scale(star, blocks, small_gamma):
     """Independent amplitude, sign and strictly active support controls."""
     origin = [0.0] * len(star)
     for block in blocks:
@@ -228,8 +228,10 @@ def check_loss_scale(star, blocks):
     assert abs(dot(witness, star) - 2 * block.alpha) < 2e-14
     assert abs(dual - dot(point, witness)) < 2e-14 and dual < .95
     normalized = 2 * dual / block.alpha - 4
-    assert normalized > max(0, 1 - dot(point, block.axis) / block.alpha)
-    assert abs(block.loss(point, .5, 1/32) - (.5 + normalized / 128)) < 2e-14
+    assert normalized > max(2, 1 - dot(point, block.axis) / block.alpha)
+    for gamma in (1/32, small_gamma):
+        signal = block.loss(point, .5, gamma) - .5
+        assert abs(signal - gamma * normalized / 4) < 2e-14, f'active-cut signal at gamma={gamma}'
 
 
 def check_static(rng):
@@ -256,7 +258,7 @@ def check_static(rng):
     target = gamma * sum(Fraction(noise) * (1 - Fraction(noise)) for noise in uniforms)
     assert target > Fraction(1, 10000) and observed > 0, 'missing realized signal'
     assert abs(observed - target) < Fraction(1, 10**13), 'wrong realized signal scale'
-    check_loss_scale(star, blocks)
+    check_loss_scale(star, blocks, float(gamma))
     print(f"Realized losses: T={horizon}, rounded baseline sum={float(static):.12g}, "
           f"origin regret={float(observed):.12g}, target={float(target):.12g}")
     check_geometry(body, star, blocks, rows, rng)
@@ -381,6 +383,9 @@ def check_joint_law():
             actual, null = blocks[0].values(probe)
             last, last_null = blocks[1].values(probe)
             assert last == last_null and null == 12
+            for block, value in zip(blocks, (actual, last)):
+                signal = block.loss(probe, .5, gamma) - .5
+                assert abs(signal - gamma * value / 4) < 2e-16, 'transcript probe signal'
             hits += int(actual < null)
             prob_q, prob_p = high(gamma * null), high(gamma * actual)
             divergence = (1 + prob_q) * channel_kl(gamma * null, gamma * actual)
@@ -457,11 +462,22 @@ def endpoint(dim, eta, rng):
         repeats, remainder = divmod(start, 2 * count)
         assert remainder == 0
         gamma = 1e-4 * dim * math.sqrt(count / start)
-        static = repeats * sum(Fraction(block.loss(star, noise, gamma))
-                               for block in blocks for noise in (0.25, 0.75))
+        origin = [0.0] * dim
+        target = 3 * gamma / 16
+        subtotal = Fraction(0)
+        for index, block in enumerate(blocks):
+            for noise in (.25, .75):
+                minimum = block.loss(star, noise, gamma)
+                assert minimum == noise, 'endpoint minimizer'
+                signal = block.loss(origin, noise, gamma) - minimum
+                assert signal > 0, 'missing endpoint signal'
+                assert math.isclose(signal, target, rel_tol=1e-7), (
+                    f'wrong endpoint signal in block {index + 1} at U={noise}: {signal} vs {target}')
+                subtotal += Fraction(minimum)
+        static = repeats * subtotal
         assert static == Fraction(start, 2)
         print(f"Endpoint frame: d={dim}, m={count}, ||x_*||={norm(star):.12g}, "
-              f"alternating U, rounded sum by multiplicity={static}")
+              f"alternating U, 3*gamma/16={target:.12g}, rounded sum by multiplicity={static}")
     delta = Fraction(1, (2 * dim)**16)
     for horizon in (start, start + 1, 2**dim):
         gamma_sq = Fraction(dim**2 * count, 10**8 * horizon)
@@ -645,6 +661,36 @@ def extension_checks(rng):
     print("Radial perspective: steep boundary hinges and projected reads (12,000 chords)")
 
 
+def gaussian_grid(nodes, weights, breaks):
+    """Split at the kinks of both the probe and its reflection."""
+    cuts = sorted({-12, 12} | {sign * point for point in breaks if abs(point) < 12 for sign in (-1, 1)})
+    grid = np.concatenate([left + (1 + nodes) * (right - left) / 2 for left, right in zip(cuts, cuts[1:])])
+    mass = np.concatenate([weights * (right - left) / 2 for left, right in zip(cuts, cuts[1:])])
+    return grid, mass * np.exp(-grid**2 / 2) / math.sqrt(2 * math.pi)
+
+
+def virtual_step_checks():
+    """Compare Appendix A's hinge formulas with raw and frozen-normalizer quadrature."""
+    nodes, weights = np.polynomial.legendre.leggauss(64)
+    gates = set()
+    for gap, root in product((1, .01, 1e-4), (1, 2.4, 6, 8)):
+        delta = 1e-5 * gap
+        threshold = (1 - delta) * root
+        grid, mass = gaussian_grid(nodes, weights, [threshold])
+        penalty = 2 * np.maximum(abs(grid) / threshold - 1, 0) / delta
+        mean = mass @ penalty
+        gates.add(mean > 1)
+        curvature = mass @ ((grid**2 - 1) * (penalty / max(1, mean)))
+        density = math.exp(-threshold**2 / 2) / math.sqrt(2 * math.pi)
+        scale = 4 / (delta * threshold)
+        expected = scale * (density - threshold * normal_cdf(-threshold))
+        normalized = scale * density / max(1, expected)
+        np.testing.assert_allclose([mean, curvature], [expected, normalized], rtol=1e-10, atol=0)
+        assert curvature >= min(1, mean)
+    assert gates == {False, True}
+    print('Boundary hinges: 12 means and curvatures across real and normalized virtual steps')
+
+
 def frame_checks(rng):
     for dim in [1, 3, 9]:
         for _ in range(50):
@@ -714,7 +760,19 @@ def width_checks(rng):
     print('Width: 24 noncommuting frame products, hinge/zonotope interpolation and trace derivative passed')
 
 
+def signed_derivative(unknown, grid, mass, deviation, gain):
+    sign_mean = unknown(grid) / gain
+    assert max(abs(sign_mean)) < .5
+    tilt = 1 + (sign_mean - unknown(-grid) / gain) / 2
+    assert min(tilt) >= .5 and max(tilt) <= 1.5
+    close(mass @ tilt, 1)
+    close(mass @ (grid * tilt), mass @ (grid * sign_mean))
+    close(mass @ (grid**2 * tilt), 1)
+    return gain * (mass @ (grid * (tilt - 1))) / deviation
+
+
 def cutoff_checks():
+    nodes, weights = np.polynomial.legendre.leggauss(64)
     delta, deviation = .02, .04
     boundary = 1 - delta
     slope = 2 / (delta * boundary)
@@ -743,16 +801,25 @@ def cutoff_checks():
         integral = (primitive(value) - primitive(-1) - tail * (value + 1)) / (1 - 2 * tail)
         return integral, (majority(value) - tail) / (1 - 2 * tail)
 
-    def components(value):
+    def components(value, signed=False):
         magnitude = abs(value)
         prox = root_between(lambda point: point - magnitude + smoothness * derivative(min(point, cut)),
                       0, magnitude + 1e-4, xtol=1e-15)
         known = 2 * clipped(prox) + (magnitude - prox)**2 / smoothness - 4
         known_gradient = 2 * np.sign(value) * derivative(min(prox, cut))
         fine = .25 * (1 + delta * penalty(value) / 2) + .125 * value + penalty(value)
-        fine_gradient = (1 + .25 * delta / 2) * derivative(value) + .125
         if penalty(value) > 8:
             return known, known_gradient
+        if signed:
+            def unknown(draws):
+                points = value + deviation * draws
+                return .25 * np.maximum(1, abs(points) / boundary) + .125 * points
+
+            breaks = [(point - value) / deviation for point in (-boundary, boundary)]
+            grid, mass = gaussian_grid(nodes, weights, breaks)
+            fine_gradient = derivative(value) + signed_derivative(unknown, grid, mass, deviation, 2)
+        else:
+            fine_gradient = (1 + .25 * delta / 2) * derivative(value) + .125
         excess, weight = blend(fine - known)
         result = known + excess
         assert result >= fine - 2e-10
@@ -765,18 +832,13 @@ def cutoff_checks():
     assert np.min(np.diff(values, 2)) >= -1e-9
     assert np.min(np.diff(gradients)) >= -1e-8
     assert max(abs(gradients)) <= 2 * slope + 1e-8
-    for value in [-cut, -1.02, -.91, 0, .94, 1.02, cut]:
+    probes = [-cut, -1.02, -.91, 0, .94, 1.02, cut]
+    for level in (.8, 1, 4.3, 4.4, 4.5, 7.99, 8.01, 9):
+        probes.append(root_between(lambda value: penalty(value) - level, 0, 2))
+    for value in probes:
         numeric = (components(value + 1e-7)[0] - components(value - 1e-7)[0]) / 2e-7
-        close(numeric, components(value)[1], 2e-6)
-    nodes, weights = np.polynomial.hermite_e.hermegauss(96)
-    weights /= math.sqrt(2 * math.pi)
-    means = lambda points: .25 + .125 * np.tanh(points)
-    ratio = 1 + (means(nodes) - means(-nodes)) / 2
-    close(weights @ ratio, 1)
-    close(weights @ (nodes * ratio), weights @ (nodes * means(nodes)))
-    close(weights @ (nodes**2 * ratio), 1)
-    assert min(ratio) >= .5 and max(ratio) <= 1.5
-    print("Scalar fine cutoff: Moreau envelope, majority blend, derivative, signed Gaussian density")
+        close(numeric, components(value, signed=True)[1], 2e-6)
+    print(f"Scalar fine cutoff: Moreau envelope, majority blend, {len(probes)} signed derivative probes")
 
 
 def signed_read_checks():
@@ -789,10 +851,7 @@ def signed_read_checks():
         mean = side * (boundary + delta * offset)
         deviation = delta * spread
         breaks = [(point - mean) / deviation for point in (-boundary, 0, threshold, boundary)]
-        cuts = sorted({-12, 12} | {sign * point for point in breaks if abs(point) < 12 for sign in (-1, 1)})
-        grid = np.concatenate([left + (1 + nodes) * (right - left) / 2 for left, right in zip(cuts, cuts[1:])])
-        mass = np.concatenate([weights * (right - left) / 2 for left, right in zip(cuts, cuts[1:])])
-        mass *= np.exp(-grid**2 / 2) / math.sqrt(2 * math.pi)
+        grid, mass = gaussian_grid(nodes, weights, breaks)
 
         def field(points):
             return .1 + .15 * abs(points) + .6 * np.maximum(points - threshold, 0) / (3 * delta)
@@ -809,13 +868,7 @@ def signed_read_checks():
         interior_slope = .15 * np.sign(points) + (.6 / (3 * delta)) * (points > threshold)
         exterior_slope = np.sign(points) * field(np.sign(points) * boundary) / boundary
         path_slope = np.where(abs(points) > boundary, exterior_slope, interior_slope)
-        gain = 6.0
-        sign_mean = unknown(grid) / gain
-        assert max(abs(sign_mean)) < .5
-        tilt = 1 + (sign_mean - unknown(-grid) / gain) / 2
-        close(mass @ tilt, 1)
-        assert min(tilt) >= .5 and max(tilt) <= 1.5
-        signed = gain * (mass @ (grid * (tilt - 1))) / deviation
+        signed = signed_derivative(unknown, grid, mass, deviation, 6)
         errors.append(abs(signed / (mass @ path_slope) - 1))
         known_slope = np.where(abs(points) > boundary, 2 * np.sign(points) / (delta * boundary), 0)
         close(mass @ (grid * penalty) / deviation, mass @ known_slope, 1e-8)
@@ -987,7 +1040,7 @@ def acceleration_checks(rng):
 def exceptional_path_checks():
     """Adverse capped steps for J(x)=x^2/2, then the one-dimensional cutoff lower envelope."""
     levels, increases = [], []
-    for radius in (4, 16, 64, 256):
+    for radius in (4, 16, 64, 256, 1024):
         weight, step = radius**2, radius / 4
         primal = dual = charge = potential = peak_increase = 0.0
         estimate = 1.0
@@ -1089,6 +1142,7 @@ def main():
     draws = np.random.default_rng(20261219)
     smoothing_checks()
     extension_checks(draws)
+    virtual_step_checks()
     frame_checks(draws)
     width_checks(draws)
     cutoff_checks()

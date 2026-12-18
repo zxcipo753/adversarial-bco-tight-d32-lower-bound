@@ -2,7 +2,7 @@
   "title": "A Dimension Gap in Bandit Convex Optimization: Stochastic versus Adversarial Regret",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "publication_date": "2026-12-19",
   "language": "eng",
   "creators": [
@@ -30,10 +30,10 @@
       "relation": "isVersionOf"
     },
     {
-      "identifier": "10.5281/zenodo.25394602",
+      "identifier": "10.5281/zenodo.25397124",
       "scheme": "doi",
       "relation": "isNewVersionOf"
     }
   ],
-  "notes": "Corresponding author: Qian Peng (qianpeng@student.unimelb.edu.au). Concept DOI: 10.5281/zenodo.25394601. Previous version 1.0.0: 10.5281/zenodo.25394602."
+  "notes": "Corresponding author: Qian Peng (qianpeng@student.unimelb.edu.au). Concept DOI: 10.5281/zenodo.25394601. Previous version 2.0.0: 10.5281/zenodo.25397124."
 }

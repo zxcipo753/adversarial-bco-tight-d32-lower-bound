@@ -57,12 +57,12 @@ $[0,1]$, are $1/8$-Lipschitz and have a common minimizer. We hide successive
 directions using cuts of the dual ball and control the divergence of the
 full interaction. At $T=d^4$ a geometric choice of coordinates gives a lower
 bound of order $d^{7/2}\sqrt{\log\log d/\log d}$. A one-point smoothing
-bound gives the exact order $d^{11/4}$ at $T=d^3$. For independent losses
-from one law we prove an upper bound of order $d^{17/12}\sqrt T$ up to
-logarithms, without a Lipschitz assumption and against the same realized
-benchmark. The stochastic and adversarial rates therefore differ by a
-polynomial factor at every polynomial horizon above $d^{11/3}$ by a fixed
-power.
+bound gives the exact order $d^{11/4}$ at $T=d^3$. For i.i.d. losses,
+mt0-svg obtained the $d^{17/12}\sqrt T$ upper bound up to logarithms
+against the realized benchmark for bounded $1$-Lipschitz fields. We prove
+this rate without a Lipschitz assumption. Thus even against an oblivious
+adversary there is a polynomial separation at every polynomial horizon
+exceeding $d^{11/3}$ by a fixed power of $d$.
 \end{abstract}
 
 \section{The two games and the dimension gap}\label{sec:intro}
@@ -155,9 +155,18 @@ For all $d,T\ge1$ and some absolute $C,s>0$,
 \begin{equation}\label{eq:stoch}
  S_d(T)\le\min\{T,\ C d^{17/12}\sqrt T\,\log^s(2dT)\}.
 \end{equation}
-The same upper bound holds for expected pseudo-regret
-$\EE\sum_{t=1}^T(f(Y_t)-\inf_B f)$ with $[0,1]$ observations of fixed
-convex conditional mean $f$, given the past and the current query.
+The same bound holds for expected pseudo-regret
+$\EE\sum_{t=1}^T(f(Y_t)-\inf_B f)$ under the following scalar oracle.
+For a fixed convex $f:B\to[0,1]$ the responses satisfy
+\[
+ Z_t\in[0,1],\qquad \mathbb E[Z_t\mid\mathcal G_t]=f(Y_t)\quad\text{a.s.}
+\]
+In the learner's full pre-observation filtration $(\mathcal G_t)$,
+$\mathcal G_t$ contains the public history, private state and all coins
+drawn through the choice of $Y_t$, including the current query-generation
+coins. After observing $Z_t$, the learner draws each new coin independently
+of the entire preceding history, including $Z_t$. Only the i.i.d. field
+model in~\eqref{eq:model} is used for the realized comparator.
 \end{theorem}
 
 \begin{corollary}[Separation in dimension]\label{cor:gap}
@@ -191,8 +200,9 @@ oblivious lower bounds already hold in the smaller class.
 \end{proof}
 
 The saving in~\eqref{eq:poly} reaches $1/12$ at $\epsilon=1/3$.
-The calculation gives no uniform little-oh over superpolynomial horizons.
-Nor does it determine the optimal stochastic exponent. A common minimizer
+This calculation settles neither $T=d^{11/3}$ nor the optimal stochastic
+exponent and gives no uniform little-oh over superpolynomial horizons.
+A common minimizer
 does not imply a common distribution: in our construction even the mean
 conditional on the hidden directions changes at block boundaries.
 
@@ -211,7 +221,8 @@ without invoking any external bandit theorem or numerical check.
 
 \paragraph{What obliviousness changes.}
 The $d^{3/2}\sqrt T$ scale was proposed, up to logarithms, by Bubeck,
-Eldan and Lee~\cite[Conjecture~1]{BEL}. Our contribution on the lower-bound
+Eldan and Lee~\cite[Section~1.1, Conjecture~1]{BEL} for large dimension
+and horizon. Our contribution on the lower-bound
 side is an \emph{oblivious strengthening} on the ball, not the first
 appearance of that exponent. The preprint of mt0-svg~\cite[Theorem~1.4(i),(iv)]{MT}
 reports an expected lower bound of order $d^{3/2}\sqrt T/\log d$ on
@@ -234,7 +245,8 @@ functions in advance; the proof controls the information they reveal
 about later tests rather than adjusting those functions online.
 
 \paragraph{Geometry and testing.}
-Bakhtiari, Lattimore and Szepesv\'ari~\cite[Section~5]{BLS} hide a dent
+Bakhtiari, Lattimore and Szepesv\'ari~\cite[Section~5, Lemma~10 and
+Theorems~11--12]{BLS} hide a dent
 near a minimizing point while preserving a reference bowl elsewhere.
 Their Thompson-sampling example and information-ratio obstruction are
 distinct from a cumulative lower bound for all policies. Here a cut on
@@ -243,22 +255,26 @@ flips is an Assouad-type test; see in particular the adaptive coordinate
 tests of Shamir~\cite[Lemma~4]{Shamir}. We use a vector second-moment
 estimate and a bounded scalar channel. Related devices include sequential
 orthogonal directions for adaptive bandit PCA~\cite{BOS} and bounded
-shifts with fixed-prefix tests for delayed feedback~\cite{XYS}; neither
+shifts with fixed-prefix tests for delayed feedback~\cite[Lemma~13]{XYS}; neither
 model is the present oblivious convex-loss game.
 
-Gao and Gao~\cite[Theorem~1.1(2)]{GG} use successive quadratic tests on
+Gao and Gao~\cite[Theorem~1.1(2) and Section~2]{GG} use successive quadratic tests on
 an interval with exact feedback and one final comparator near all the
 block centers. That point need not minimize each quadratic. Their reported
 $\Omega(\sqrt{T\log(2T)})$ lower bound would, by composition with
-$y\mapsto(1+y_1)/2$, rule out a log-free $O(d^{3/2}\sqrt T)$ upper bound
+$y\mapsto(1+y_1)/2$ onto the interval, rule out a log-free $O(d^{3/2}\sqrt T)$ upper bound
 at fixed $d$ for the full class. This particular implication depends on
 their preprint, not on our common-minimizer construction.
 
-\paragraph{Which upper comparisons are conditional?}
-For orientation, earlier upper bounds include Lattimore's
-$O(d^{5/2}\sqrt T\log T)$ rate~\cite{Lat} and the online Newton method
-of Fokkema, van der Hoeven, Lattimore and Mayo~\cite{FHM}. The latter's
-favorable-geometry $\widetilde O(d^{3/2}\sqrt T)$ guarantee is stochastic.
+\paragraph{Upper bounds and conditional comparisons.}
+On the ball, Lattimore's earlier bound is
+$O(d^{5/2}\sqrt T\log T)$~\cite[Theorem~1]{Lat}.
+Fokkema, van der Hoeven, Lattimore and Mayo~\cite[Theorems~1--2]{FHM}
+already handle bounded losses without global Lipschitzness. Their online
+Newton bounds are $\widetilde O(d^{7/2}\sqrt T)$ for adversarial losses
+and $\widetilde O(Md^2\sqrt T)$ for a fixed loss with stochastic noise.
+It is the latter that permits $M=d^{-1/2}$ on the symmetric ball.
+
 For adaptive adversaries we mean jointly measurable, nonanticipating
 choices of the loss using the past and independent adversary randomness,
 before the learner's fresh draw. The benchmark remains~\eqref{eq:model} on
@@ -277,11 +293,21 @@ Two further comparisons are conditional on preprint claims. At the same
 failure probability, He and Zhang~\cite[Theorem~1]{HZ} would give
 $O(d^{3/2}\sqrt T\log^2(2dT))$ on the ball: in their bound use
 $d+L\le2dL$ with $L$ of order $\log(2dT)$. For oblivious losses,
-mt0-svg~\cite{MTupper} reports an expected upper bound with logarithmic
+mt0-svg~\cite[Theorem~1.1]{MTupper} reports an expected upper bound with logarithmic
 factor $\log^{3/2}(TD)$ for diameter $D$, here $D=2$.
 Thus a two-sided match up to logarithms in Theorem~\ref{thm:main}'s range
 would use an external upper result. We do not establish sharp logarithms
 or the computational clause of the conjecture in~\cite{BEL}.
+
+\paragraph{Short horizons.}
+Flaxman, Kalai and McMahan~\cite[Theorems~1--2]{FKM} distinguish bounded
+losses from the Lipschitz case in their one-point descent bounds.
+Lattimore~\cite[Assumption~6.1 and Theorem~6.13]{LatBook} already obtains
+$1+4(\vartheta\log T)^{1/4}\sqrt d\,T^{3/4}$ without Lipschitzness, where
+the barrier parameter $\vartheta$ can be constant on the ball. Our upper
+bound removes the logarithm by using the same law for smoothing and play.
+The matching order at $T=d^3$ also needs the oblivious lower bound
+in~\eqref{eq:all}.
 
 \paragraph{Stochastic context.}
 Rajaraman and Han~\cite[Theorem~1.2]{RH} study expected pseudo-regret for
@@ -291,29 +317,39 @@ $d^{10/3}$ and $d^{4/3}\sqrt T$ thereafter, for sufficiently large $d$.
 The first scale also occurs in~\eqref{eq:all}. Masking outside a hidden
 graph tube differs from a sequence of sign tests; unbounded Gaussian
 observations do not directly give a lower bound for bounded feedback.
-We do not assume their Conjecture~4.4.
+Conversely, our bounded-read result does not resolve their Gaussian
+Conjecture~4.4.
 
-Our stochastic proof builds on the second-order Gaussian method of
-Lattimore and Gy\"orgy~\cite{LG} and substantially adapts the framework of
-\texttt{mt0-svg/stochastic-bco}~\cite[Theorems~1.1 and~10.1]{MS}.
-That preprint already gives the
-$17/12$ exponent for a $1$-Lipschitz objective with independent subgaussian
-noise and, separately, for i.i.d. bounded $1$-Lipschitz fields against the
-realized optimum. Its introduction discusses the $11/3$ crossover, the
-$1/12$ saving and comparison with adaptive losses. The frame-width argument,
-free energy, perspective filter, randomized levels and acceleration below
-adapt that framework. In particular, the Lipschitz comparison alone does
-not require the full generality of our stochastic theorem.
+Our stochastic proof builds on Lattimore and Gy\"orgy's second-order
+Gaussian method for unconstrained Lipschitz optimization with conditionally
+subgaussian noise~\cite[Algorithm~1 and Theorem~1]{LG}. Given a ball of
+radius $r$ containing a minimizer, they obtain a high-probability bound of
+order $(1+r/d)(d^{3/2}\sqrt T+d^3)$ up to logarithms.
 
-For merely bounded fields, shrinking the ball and rescaling by the resulting
-Lipschitz bound would incur a power of the target precision. Instead we
-separate a known steep radial penalty from the noisy part, allow updates
-that cost no play, and construct a smooth cutoff and a signed Gaussian
-read. This removes the Lipschitz hypothesis for bounded observations, not
-for arbitrary subgaussian noise. We prove all required estimates here;
-the preprints just discussed are comparisons and sources of methods, not
-premises of Theorems~\ref{thm:main}--\ref{thm:stoch} or
-Corollary~\ref{cor:gap}.
+We draw most directly on mt0-svg~\cite{MS}. Theorem~1.1 there gives the $17/12$
+exponent for a $1$-Lipschitz objective with independent centered
+unit-subgaussian noise whose law may vary by round. Theorem~10.1 and
+Lemma~10.2 there cover bounded i.i.d. $1$-Lipschitz fields against the
+\emph{realized} optimum. That introduction also discusses $11/3$, the
+$1/12$ saving and comparison with adaptive losses. The Lipschitz upper
+bound would suffice on the restricted class in Corollary~\ref{cor:gap};
+our comparison is with \emph{oblivious} sequences.
+
+We adapt the stage reduction, Gaussian frame and width proof (including
+Hermite truncation and the endpoint derivative estimate), free energy,
+line-preserving perspective filter, randomized levels and weighted
+acceleration of~\cite[Sections~2--8 and Appendices~C, D, F]{MS}.
+For merely bounded fields, rescaling by the Lipschitz constant on a
+shrunken ball would cost a power of the target precision. We use the
+radial extension of Fokkema et al.~\cite[Section~3]{FHM}, not the
+Lipschitz extension of~\cite[Lemma~2.2]{MS}. Our contribution here is
+to combine exact derivatives of the known smoothed penalty and normalized
+virtual updates with a convex cutoff and a signed Gaussian read in place
+of the paired probes and variance calibration of~\cite{MS}. The cost
+analysis removes Lipschitzness for bounded observations, not for arbitrary
+subgaussian noise. We prove all estimates needed for
+Theorems~\ref{thm:main}--\ref{thm:stoch} and Corollary~\ref{cor:gap}
+here; none of the preprint results is a premise.
 
 \section{The oblivious lower bound}\label{sec:lower}
 
@@ -860,6 +896,24 @@ At $T=d^4$ we have $z=64\log(2d)$ and the minimum under the square
 root is of order $d\log\log d/\log d$. This proves~\eqref{eq:fourth}.
 \end{proof}
 
+\paragraph{What tuning the weights can achieve.}
+The gain over equal weights at $T=d^4$ is of order $\sqrt{\log\log d}$.
+As a referee observed, the remaining logarithmic gap cannot be closed by
+changing weights alone in Proposition~\ref{prop:weighted}. Indeed, write
+$m_{\rm eff}=\min\{m,d^2a^2\}$, so the minimum in~\eqref{eq:weighted}
+is $d^3\sqrt{m_{\rm eff}}$. The tail condition forces
+$\alpha_i^2\ge\lambda R_i^2$ with $\lambda=32\log(2d)/p_*$.
+Put $k=\lceil1/\lambda\rceil=\Theta(d/\log d)$. If $m_{\rm eff}\ge k$,
+the last $k$ squares sum to at least $ka^2$, and each preceding square
+increases the running sum by a factor of at least $1+\lambda$. Hence
+\[
+ 1\ge ka^2(1+\lambda)^{m-k}
+   \ge (k^2/d^2)(1+\lambda)^{m_{\rm eff}-k} .
+\]
+Taking logs gives $m_{\rm eff}=O(d\log\log d/\log d)$, also immediate
+when $m_{\rm eff}<k$. This limits the bound in~\eqref{eq:weighted},
+not the regret of the game.
+
 \paragraph{Small dimensions and a stationary special case.}
 With one block and $\alpha_1=1$ the proof needs no dimension cutoff. The
 support is uncut, $\PP=\QQ$, $p_1=d$, and the sign estimate directly gives
@@ -908,8 +962,9 @@ Taking expectations and summing yields
 $\sum_t\EE(F_t(x_t)-F_t(x))\le 1/(2\alpha)+\alpha TV/(2\delta^2)$.
 But $\EE_t f_t(Y_t)=F_t(x_t)$ exactly, and $F_t(x)\le f_t(x)+\delta$
 by convexity and the loss range. With $\alpha=\delta/\sqrt{TV}$ we get
-$\sqrt{TV}/\delta+T\delta$ against every fixed comparator, hence also
-against the infimum for a fixed sequence. Use $\delta=(V/T)^{1/4}$ when
+$\sqrt{TV}/\delta+T\delta$ against every fixed comparator. The sequence
+is deterministic, so its infimum can be taken after expectation; this
+step makes no claim about an adaptive sequence. Use $\delta=(V/T)^{1/4}$ when
 this is less than one, giving $2V^{1/4}T^{3/4}\le4\sqrt d\,T^{3/4}$.
 Otherwise $T\le V^{1/4}T^{3/4}$; the trivial $T$ bound always applies.
 At $T=d^3$ the middle entry of~\eqref{eq:all} is the smallest for all
@@ -920,18 +975,32 @@ sufficiently large $d$, proving the asserted order.
 
 Let $f$ be the convex mean, $f_* =\inf_B f$, and call $f(x)-f_*$ the cost
 of a play. In Sections~\ref{sec:stages}--\ref{sec:pseudoregret} we use
-fresh reads in $[0,1]$ with a \emph{stationary law at each point}: given
-the entire past and query $x$, the read has a fixed kernel of mean $f(x)$.
-This holds for i.i.d. fields. For a merely fixed conditional mean, replace
-each internal read $Z$ by $\mathbf{1}\{U\le Z\}$ with a fresh independent
-uniform $U$ after the observation. Its entire conditional law is Bernoulli
-with parameter $f(x)$, even at a random starting time. The paid loss is
-unchanged and there is no extra play. This distinction matters for the
-nonlinear randomized-level procedure in Section~\ref{sec:solve}. Only for
-loss fields do we pass to the realized comparator in Section~\ref{sec:realized}.
-Computation on known functions, including Gaussian
-integration and convex projection, is free; this is a minimax algorithm, not
-a running-time bound.
+an internal read in $[0,1]$ whose law conditional on $\mathcal G_t$ is a
+fixed kernel at $Y_t$ of mean $f(Y_t)$. For i.i.d. fields the observation
+itself works by independence. For the scalar oracle in
+Theorem~\ref{thm:stoch}, draw a fresh independent uniform $U_t$ \emph{after}
+observing $Z_t$ and use only $\widehat Z_t=\mathbf{1}\{U_t\le Z_t\}$ in the policy.
+Then
+\[
+ \PP(\widehat Z_t=1\mid\mathcal G_t)
+ =\EE[\PP(U_t\le Z_t\mid\mathcal G_t,Z_t)\mid\mathcal G_t]
+ =\EE[Z_t\mid\mathcal G_t]=f(Y_t).
+\]
+This fixes the entire conditional law of the bit without another play or
+any change to the paid loss. We write $Z$ for the internal read in either
+case.
+
+The kernel identity persists at a random play index $\tau$ chosen before
+its read: split according to $\{\tau=t\}\in\mathcal G_t$. Iterating with
+fresh coins gives the same law for a restarted procedure at fixed input,
+regardless of how many plays preceded it. Conditioning only on public
+history and the query would not suffice: projection can hide a Gaussian
+radius that still enters the score. In particular, at a play $Y_t=\pi X$
+below, $\mathcal G_t$ includes both $X$ and its generating Gaussian $W$.
+For any integrable score $H$ measurable there,
+$\EE[HZ\mid\mathcal G_t]=H f(\pi X)$.
+Computation on known functions, including Gaussian integration and convex
+projection, is free; the bound is not a running-time guarantee.
 
 \begin{lemma}[One stage]\label{lem:stage}
 Given $0<G\le1$ and $c\in B$ of cost at most $G$, one can return a point
@@ -985,10 +1054,20 @@ $L,d/G$. This convention also covers $d=1$.
 
 \subsection{Removing the boundary from the unknown part}
 Let $\delta=10^{-5}G$, $b_0=1-\delta$, $r(x)=\max(1,|x|/b_0)$,
-$\pi x=x/r(x)$, $P(x)=2(r(x)-1)/\delta$. Define
+$\pi x=x/r(x)$, $P(x)=2(r(x)-1)/\delta$. We use the extension of
+Fokkema, van der Hoeven, Lattimore and Mayo~\cite[Section~3, pp.~6--7]{FHM}:
 \begin{equation}\label{eq:extension}
 e(x)=r(x)f(\pi x)+P(x),\qquad f_0=\min_{b_0 B} f .
 \end{equation}
+Specifically, their Lemma~4 uses one copy of $(\pi_+-1)/\epsilon$;
+the subsequent paragraph ``Extension and the regret'' uses two. With
+$K=B$, $\epsilon=\delta$ and $\pi_+=r$, the latter is exactly
+\eqref{eq:extension}. See also Lattimore~\cite[Eq.~(10.6)]{LatBook} and
+Bakhtiari, Jamieson, Lattimore and Ratliff~\cite[Section~3, Lemma~1]{BJLR};
+He and Zhang~\cite[Eq.~(5)]{HZ} use the same formula and credit the latter
+authors. In contrast, the extension in~\cite[Lemma~2.2]{MS} adds a radial
+correction to the unscaled value at the projection onto $B$.
+
 The restriction of $f$ to $b_0 B$ is $1/\delta$-Lipschitz: continue a
 chord distance $\delta$ past either endpoint and compare secant slopes.
 Thus~\eqref{eq:extension} is the infimum of $s f(x/s)+2(s-1)/\delta$ over $s\ge r(x)$:
@@ -999,7 +1078,7 @@ weights proportional to the scales), as is its feasible epigraph in $(x,s)$,
 so $e$ is convex. It is $O(1/G)$-Lipschitz, by comparing at a common larger
 scale then varying that scale. We have $0\le f_0-f_*\le\delta$ by shrinking,
 $e\ge f_0+P$, $e\ge f\circ\pi$, and $\min e=f_0$. An unknown part of a
-read at $x$ is $r(x)Z$, where $Z$ is the observation at $\pi x$. The large
+read at $x$ is $r(x)Z$, where $Z$ is the internal read at $\pi x$. The large
 penalty is \emph{known} and need never multiply the observation noise.
 
 \paragraph{Concentration conventions.}
@@ -1049,7 +1128,9 @@ $A_t=S^{-1}$, $X=\mu+A_tW$. Continue only while both
 $dI/2\preceq Q\preceq H_0 I$ and $|\mu|\le4D$ hold; otherwise stop with
 a default output. Compute
 $p=\EE P(X)$. If $p>1$ take a \emph{virtual} step with
-$\varphi=P/p$, baseline $b=0$, and no play. Otherwise use $\varphi=e$,
+$\varphi=P/p$, baseline $b=0$, and no play. Freeze $p$ at this cloud when
+differentiating, so the normalized penalty has mean one here, not at every
+shift. Otherwise use $\varphi=e$,
 $b=f_0$ and play $\pi X$. The baseline is only for analysis. Write
 \[
 F=\EE \varphi(X),\quad g=\EE W\varphi(X),\quad
@@ -1058,7 +1139,8 @@ M=\EE (WW^\top-I)\varphi(X).
 These are the value, gradient and Hessian at zero of the unit Gaussian
 smoothing of $z\mapsto\varphi(\mu+A_t z)$, by differentiation of the
 density. In particular $M\succeq0$. On a virtual step use these exact known
-derivatives. Otherwise use the exact derivatives of the known penalty plus
+derivatives. Otherwise apply the conditional score identity of
+Section~\ref{sec:stages}: use the exact derivatives of the smoothed penalty plus
 $W r(X)Z$ and $(WW^\top-I)r(X)Z$ respectively, dropping just the latter
 two random contributions if $|W|>2\sqrt d L$. Call the estimates $\hat g,\hat M$.
 Set
@@ -1308,7 +1390,7 @@ of the \emph{known} part can be calculated without plays.
 \subsection{A convex cutoff with an implementable gradient}\label{sec:cutoff}
 
 Take $\sigma=1/\kappa$, abbreviate $F=F_\sigma$, $p=P_\sigma$, $a=R\kappa$.
-We construct a globally convex smooth $H$ such that
+We construct a globally convex $C^{1,1}$ function $H$ such that
 
 \begin{itemize}
 \item $H=F$ when $p\le1$, $H\ge F$ when $p\le8$, and $H\ge1$ elsewhere;
@@ -1370,13 +1452,15 @@ normal $Z_0$ such that
 This is a norm bound independent of $\sqrt d$. To construct it, if $p>8$
 return the known gradient divided by $G$ plus $B_g$ times a fresh standard
 Gaussian. Otherwise a scalar read $Y$ uses $X=m+A(Rz+W/\kappa)$ and
-$Y=r(X)Z\mathbf{1}_{|W|\le2\sqrt d L}$ with the observation at $\pi X$.
-Then $0\le Y\le 10 L$ for large $L$, $\EE Y=U_\sigma(z)$ up to tiny
-error and $a\EE WY=\nabla U_\sigma(z)$ up to tiny error.
+$Y=r(X)Z\mathbf{1}_{|W|\le2\sqrt d L}$ with the internal read at $\pi X$.
+Then $0\le Y\le 10 L$ for large $L$. Conditioning first on $\mathcal G_t$
+at this play, hence on $W$, gives $\EE Y=U_\sigma(z)$ and
+$a\EE WY=\nabla U_\sigma(z)$ up to tiny truncation errors.
 Use $m_0$ such independent reads to make a majority bit $I$ with per-trial
 probability $1/2+(p+Y-B_c)/(2M_0)$, a legal probability. Its mean is
 $w_0(F-B_c)$ up to tiny error by independence and the coupling bound for
-$b$. With one \emph{fresh} read $(W,Y)$ choose a sign $J_0$ with conditional
+$b$. With one \emph{fresh} read $(W,Y)$ independent of the majority
+trials, choose a sign $J_0$ with conditional
 mean $I aY/(G B_g)$, in $[0,1/2]$. Return
 \[
 D_z=\frac{I\nabla p+(1-I)\nabla B_c}{G}+B_g J_0 W .
@@ -1386,26 +1470,28 @@ at most $F-f_0+\delta$. The density of $J_0W$ relative to standard Gaussian
 lies between $1/2$ and $3/2$: at $w$ the ratio is one plus half the
 difference of the two conditional sign means at $w$ and $-w$.
 
-For clarity, any density ratio $q$ between these constants admits a
-coupling to standard Gaussian with bounded Euclidean displacement. Let
+Any density ratio $q$ between these constants admits a coupling to standard
+Gaussian with bounded Euclidean displacement. We use the Ornstein--Uhlenbeck
+flow as in the reverse heat-flow construction of Kim and Milman~\cite{KM};
+here we need bounded displacement, not contraction. Let
 $q_t(x)=\EE q(e^{-t}x+\sqrt{1-e^{-2t}}W)$, $t>0$. Differentiation of
 the kernel gives $\partial_t q_t=\Delta q_t-x\cdot\nabla q_t$ and
 $|\nabla q_t|\le C e^{-t}/\sqrt{1-e^{-2t}}$ by a \emph{unit} directional
 Gaussian integral. With $\phi$ the Gaussian density, $q_t\phi$ thus solves
-the continuity equation with velocity $-\nabla\log q_t$. Its sup norm is
-integrable from zero to infinity. On any compact positive time interval
+the continuity equation with velocity $-\nabla\log q_t$. Since $q_t\ge1/2$
+and $\int_0^\infty e^{-t}/\sqrt{1-e^{-2t}}\,dt=\pi/2$, the integrated
+supremum speed is dimension-free. On any compact positive time interval
 the velocity is globally Lipschitz (differentiate twice). The ODE transports
 these densities: along each trajectory the density times the flow Jacobian
 is constant by the equation. Start at time 1 with density $q_1\phi$ and
 flow both ways; paths have limits at both ends with displacement bounded
 by the integrated speed. The endpoint laws are $q\phi$ and $\phi$, since
 the law at $t$ is that of $e^{-t}X+\sqrt{1-e^{-2t}}W$ for independent
-$X\sim q\phi$ by Gaussian symmetry. This proves~\eqref{eq:coupling}, coupling the signed
-normal marginal first and retaining the bounded correction term. All these
-kernels may be taken measurably in $z$ by the integral and ODE construction;
-alternatively condition on the sign bit $I$ first and apply the construction
-to that conditional tilt, then add its known vector term. The coupling is
-not an operation the learner has to compute.
+$X\sim q\phi$ by Gaussian symmetry. To obtain~\eqref{eq:coupling}, condition
+first on the majority bit $I$, couple the corresponding signed normal to
+a standard normal, then add the known vector term. That term and
+$\nabla H_1$ both have norm $O(B_g)$. The integral and ODE construction
+is measurable in $z$ and is used only for analysis.
 
 \subsection{A smooth potential}\label{sec:potential}
 
@@ -1563,7 +1649,8 @@ $C\sqrt\theta(1+L)$ on the line.
 \paragraph{Read error.} Couple~\eqref{eq:iterate} to the pure chain with $t=\tau$ by~\eqref{eq:coupling},
 using the negative of $Z_0$ as innovation. The distance vector evolves
 as $d_{i+1}=v_i+\tau e_i$ with $|v_i|\le(1-\tau)|d_i|$ predictable,
-$|e_i|\le C B_g$ and conditional mean tiny. With probability at least
+$|e_i|\le C B_g$ and mean tiny conditional on the past, not on the
+current common innovation. With probability at least
 $1-e^{-\Omega(L^2)}$ it stays within $r_*=L^2\sqrt\theta$ for the whole run.
 Indeed square the recursion up to first exit, using coefficient $1-\tau$
 on the old square. For any proposed exit time the geometrically weighted
@@ -1829,24 +1916,30 @@ In the last term the crude $V_s$ would give an unnecessary $\sqrt K$.
 Instead use~\eqref{eq:readbounds}, \eqref{eq:operator} directly:
 $|\hat F_{q,i}|\le C L^5/h$, $|\hat F_{r,i}|\le C L^5(1+RK)/h$.
 The last term in parentheses is therefore replaceable by
-$C\eta K^2 L^{10}(1+RK)/h^2=O(1)$ since $K\le2\sqrt d L^6$.
+$C\eta K^2 L^{10}(1+RK)/h^2=O(2^{-j}L^{-76})$ since $K\le2\sqrt d L^6$
+and $\eta=2^{-j}h^2/(d^2L^{104})$.
 All remaining terms are $O(n_j)$ in total. Stopping is predictable before
 each read, so taking conditional means is valid. Each executed read costs
 in expectation at most $h\psi(w_i)+f_r-f_0+\delta$; replacing $\psi$ by
 the conditional mean of $\tilde\psi$ costs a tiny error. This proves the
 claimed run cost.
 
-\paragraph{Randomized levels.} Put $j_0=\lceil\log_2(K L^4)\rceil$,
+\paragraph{Randomized levels.}
+We adapt the finite correction of~\cite{MS}, a form of randomized
+telescoping in the tradition of McLeish~\cite{McLeish} and Rhee and
+Glynn~\cite[Section~2]{RG}. We target a finite level, not an unbiased
+estimate of the limiting solution. Put $j_0=\lceil\log_2(K L^4)\rceil$,
 $j_1=2j_0+2$. Independently choose $j_0<j\le j_1$ with probability
 $p_j$ proportional to $2^{-(j-j_0)}$, and return
 \[
 v_{j_0}+\frac{v_j-v'_{j-1}}{p_j}
 \]
 projected onto the radius-5000 ball. Use fresh runs for all three terms.
-Conditional on the filter input, every run at a given level has the same
-law, even if previous runs used random numbers of plays. This follows
-by iterating the stationary pointwise kernel of Section~\ref{sec:stages};
-equality of the means of the raw observations alone would not justify it.
+Conditional on the filter input and chosen levels, every fresh run at a
+given level has the same law, even after a random number of plays.
+This uses the restart argument of Section~\ref{sec:stages} with the
+stationary internal kernel given $\mathcal G_t$, not merely equality of
+raw means through a nonlinear procedure.
 Thus before projection the mean telescopes to
 $\EE v_{j_0}+\sum_{j=j_0+1}^{j_1}(\EE v_j-\EE v_{j-1})=\EE v_{j_1}$;
 its bias is at most $2^{-j_1/2}$. Its second moment about $v$ is at most
@@ -1982,7 +2075,11 @@ expected costs, including the final sampler, sum to
 =\widetilde O(d^{17/6}/G).
 \end{equation}
 Indeed the powers of $d$ are $3-1/6$, $1/2+1+1+1/3$, and
-$1+1+1-1/6$. The output cost on a bad preliminary event is bounded by
+$1+1+1-1/6$. The hidden logarithmic powers can be large: for example,
+$n_s=O(dR^2\kappa^2 L^{202}/G^2)$, with $O(L^6)$ reads per step and
+$O(\sqrt d L^6)$ fine chains. Thus the stage estimate allows $L^{214}$
+in their cost before repetition; it is not a practical crossover estimate.
+The output cost on a bad preliminary event is bounded by
 one and its probability is at most $G$. This proves Lemma~\ref{lem:stage}.
 The point of the two scales is
 that the large number of projection-like operations can use the more
@@ -1996,8 +2093,9 @@ $\lceil C\log(2T)\rceil$ fresh stages from the same warm point. Estimate
 each returned point's mean to within $G/16$ by $\lceil C'\log(2T)/G^2\rceil$
 fresh plays there and keep the smallest estimate. Set $G\leftarrow3G/4$.
 After the last level play the kept point for the remaining rounds.
-Interrupt any procedure when the horizon ends. In a hypothetical untruncated
-run conditional on a correct warm start, the chance all trials fail is at
+Interrupt any procedure when the horizon ends. For analysis we can extend
+the internal kernel beyond $T$; a full stage need not fit. In this
+untruncated run conditional on a correct warm start, the chance all trials fail is at
 most $(1/3)^{\lceil C\log(2T)\rceil}$. The bounded tail bound gives error
 probability at most $(2T)^{-6}$ per validation for sufficiently large $C'$.
 Taking constants large, the probability of any first failed transition is
@@ -2018,13 +2116,14 @@ If the loop is empty or $T=1$, the trivial cost $T$ suffices.
 
 \section{From the mean to the realized comparator}\label{sec:realized}
 
-For i.i.d. loss fields $f_t$, conditional expectation of the played loss
-given the past and the action equals $f(Y_t)$. Thus
+For i.i.d. loss fields $f_t$, independence gives
+$\EE[f_t(Y_t)\mid\mathcal G_t]=f(Y_t)$. Thus
 \[
  \EE R_T=\EE\sum_{t=1}^T(f(Y_t)-f_*)
        +\left(Tf_*-\EE\inf_{x\in B}\sum_{t=1}^T f_t(x)\right).
 \]
-To bound the parenthesis for $T\ge2$, shrink $B$ to
+The parenthesis is nonnegative since the expected infimum is at most
+the infimum of expectations. To bound it for $T\ge2$, shrink $B$ to
 $(1-1/T)B$, increasing the infimum of the sum by at most 1 by convexity.
 Every loss restricted there is $T$-Lipschitz by the chord argument. A
 $T^{-2}$-net of the smaller ball adds at most 1 to the infimum, and has
@@ -2032,8 +2131,10 @@ cardinality $M\le(1+2T^2)^d$. For each net point the sum of centered
 differences $\sum(f(x)-f_t(x))$ has mgf at most $e^{Ts^2/2}$ at $s$.
 Bounding the exponential of the maximum by the sum and optimizing $s>0$
 gives an expected maximum at most $\sqrt{2T\log M}$. Therefore the extra
-term is at most $2+\sqrt{2T\log M}$, absorbed in~\eqref{eq:stoch}. For pure additive
-noise the extra term vanishes identically in expectation. This proves Theorem~\ref{thm:stoch}.
+term is at most $2+\sqrt{2T\log M}$, absorbed in~\eqref{eq:stoch}.
+The independent fields at fixed net points are essential to this argument;
+a scalar conditional mean alone supplies no such comparison. This proves
+Theorem~\ref{thm:stoch}.
 
 
 \appendix
@@ -2140,9 +2241,18 @@ at $0,-\alpha_i h_i,x_*$ must be $65/128,33/64,1/2$, respectively, to
 roundoff. For an active cut in the first block, an independent check
 minimizes $|w-\lambda x_1|+2\alpha_1\lambda$ for $\lambda\ge0$ by
 bisection. This upper bound on the support is attained when the normalized
-residual is feasible with equality. Rational summation of binary floating
-outputs checks equality of \emph{rounded} sums, not exact real arithmetic
-in~\eqref{eq:minimum}; the unscaled residuals at $x_*$ are tested separately.
+residual is feasible with equality. The resulting normalized loss exceeds
+two. The script checks its contribution to \texttt{Block.loss} at both
+$\gamma=1/32$ and the 101-round scale $\gamma=1.25\cdot10^{-5}$.
+
+At $d=4096$, $\eta=1/2$, $m=16$ and $T=2^{54}$ the signal is much
+smaller. For \emph{each} block and each $U\in\{1/4,3/4\}$, the script
+checks the loss at $x_*$ against $U$ and the difference between zero
+and $x_*$ against $3\gamma/16=2.288818359375\cdot10^{-9}$ with relative
+tolerance $10^{-7}$. Testing only $x_*$ would miss even a vanishing
+signal. Rational summation by multiplicity checks \emph{rounded} outputs,
+not exact real arithmetic in~\eqref{eq:minimum}; the unscaled residuals at
+$x_*$ are tested separately.
 
 \paragraph{Directional divergence.}
 To check Lemma~\ref{lem:channel} independently of density quadrature, take
@@ -2184,7 +2294,9 @@ laws. Averaging over the $2^{4+3}=128$ sign arrays gives about
 $9.4664\cdot10^{-11}$ and $3.9075\cdot10^{-5}$, respectively. This small
 example uses precisely the Householder rule above. The two numbers depend
 on that basis, unlike the theorem. They integrate the two branches under
-their respective laws rather than simulating interaction. As a separate
+their respective laws rather than simulating interaction. In every frame
+the script also compares the realized $e_1$ probes at $U=1/2$ to the
+signals $\gamma A/4$ and $\gamma B/4$ used by these laws. As a separate
 check on the basis, $F_1(e_1)<12$ holds in 40 frames: for each first row
 there are one or four such second rows according as $\sigma_{11}=-1$
 or $+1$. The example deliberately exposes the cap; it is not in the
@@ -2197,7 +2309,8 @@ square root $N=1+\lfloor\sqrt{d^9-1}\rfloor$. For $d=4097$ this is
 $18034198176219294$; a floating-point power followed by a ceiling can round
 down. For each parameter pair, the script checks $T=N,N+1,2^d$ using rational
 arithmetic for $\gamma^2T$, the squared transfer inequality and the squared
-regret coefficient. The table gives rounded values. The last column is a
+regret coefficient. At $2^d$ it does not subtract nearly equal floating
+losses to recover the signal. The table gives rounded values. The last column is a
 bound from~\eqref{eq:joint} using $a\ge1/d$ and $\delta\le(2d)^{-16}$,
 not a policy-independent value of the divergence. For instance, a policy that
 always plays zero has joint divergence zero and expected regret $\gamma T/6$.
@@ -2225,9 +2338,14 @@ The left derivative of the smoothed loss with respect to the center is
 $(1-\delta)q\delta^{q-1}\EE D^{q-1}/4$; the reflected endpoint reverses
 the sign. The script compares this with integrated scores, including the
 center factor and subtracting a constant baseline for numerical stability.
-It also tests steep radial extensions, hinge and support-function Gaussian
-interpolation, a scalar cutoff, signed reads, nonlinear paired steps, a
-finite-grid stationary mean, and projected radial and dual updates.
+It also tests steep radial extensions and compares Gaussian quadrature
+with the hinge formulas of Appendix~\ref{sec:witness} on both sides of
+the virtual-step threshold, freezing the normalizer for curvature.
+In a reduced scalar example the script compares the majority blend's
+derivative, computed using the signed Gaussian density, with centered
+differences through the blend and the cutoff at $p=8$. Other checks cover
+hinge and support-function interpolation, nonlinear signed reads, paired
+steps, a finite-grid stationary mean, and projected radial and dual updates.
 
 For~\eqref{eq:exception} it tracks both the potential and its positive
 increments along prescribed adverse updates for $J(x)=x^2/2$. Separately,
@@ -2271,7 +2389,8 @@ without a gradient. \emph{SODA}, 2005. \arxiv{cs/0408007}.
 \bibitem{FHM}
 Hidde Fokkema, Dirk van der Hoeven, Tor Lattimore, and Jack J. Mayo.
 \newblock Online Newton method for bandit convex optimisation.
-\newblock \emph{COLT}, PMLR 247:1713--1714, 2024. Full paper: \arxiv{2406.06506}.
+\newblock Extended abstract, \emph{COLT}, PMLR 247:1713--1714, 2024.
+Full paper: \arxiv{2406.06506}.
 
 \bibitem{GG}
 Andrew Gao and William Gao.
@@ -2284,16 +2403,33 @@ Linzhe He and Lijun Zhang.
 shared orthogonal basis maintenance.
 \newblock Preprint, \arxiv{2612.04942}, December 3, 2026.
 
+\bibitem{KM}
+Young-Heon Kim and Emanuel Milman.
+\newblock A generalization of Caffarelli's contraction theorem via (reverse)
+heat flow. \emph{Mathematische Annalen}, 354:827--862, 2012.
+\arxiv{1002.0373}.
+
 \bibitem{Lat}
 Tor Lattimore.
 \newblock Improved regret for zeroth-order adversarial bandit convex optimisation.
 \newblock \emph{Mathematical Statistics and Learning}, 2(3/4):311--334, 2019.
 \href{https://doi.org/10.4171/MSL/17}{doi:10.4171/MSL/17}.
+\arxiv{2006.00475}.
+
+\bibitem{LatBook}
+Tor Lattimore.
+\newblock \emph{Bandit Convex Optimisation}. \arxiv{2402.06535}, November 2025.
 
 \bibitem{LG}
 Tor Lattimore and Andr\'as Gy\"orgy.
 \newblock A second-order method for stochastic bandit convex optimisation.
 \newblock \emph{COLT}, PMLR 195:2067--2094, 2023. \arxiv{2302.05371}.
+
+\bibitem{McLeish}
+Don McLeish.
+\newblock A general method for debiasing a Monte Carlo estimator.
+\newblock \emph{Monte Carlo Methods and Applications}, 17(4):301--315, 2011.
+\arxiv{1005.2228}.
 
 \bibitem{MTupper}
 mt0-svg.
@@ -2317,7 +2453,13 @@ Concept DOI: \href{https://doi.org/10.5281/zenodo.24766209}{10.5281/zenodo.24766
 \bibitem{RH}
 Nived Rajaraman and Yanjun Han.
 \newblock The price of hidden curvature: Improved lower bounds for bandit convex optimization.
-\newblock Preprint, \arxiv{2607.18652}, August 20, 2026.
+\newblock Preprint, \arxiv{2607.18652}, July 21, 2026; revised August 20, 2026.
+
+\bibitem{RG}
+Chang-Han Rhee and Peter W. Glynn.
+\newblock Unbiased estimation with square root convergence for SDE models.
+\newblock \emph{Operations Research}, 63(5):1026--1043, 2015.
+\href{https://doi.org/10.1287/opre.2015.1404}{doi:10.1287/opre.2015.1404}.
 
 \bibitem{Shamir}
 Ohad Shamir.
