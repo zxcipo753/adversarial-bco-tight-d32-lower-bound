@@ -1,0 +1,786 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.12in,top=1in,bottom=1.08in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\definecolor{inkblue}{RGB}{19,60,99}
+\usepackage[colorlinks=true,allcolors=inkblue,hyperfootnotes=false]{hyperref}
+\hypersetup{
+  pdftitle={The Dimension Exponent of Adversarial Bandit Convex Optimization},
+  pdfauthor={Qian Peng and Peiwei Wu},
+  pdfsubject={One-point feedback, oblivious adversaries and static regret; v1.0.0},
+  pdfkeywords={bandit convex optimization, minimax regret, online learning, lower bounds}
+}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\QQ}{\mathbb Q}
+\newcommand{\Reg}{\mathfrak R_d(T)}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\KL}[2]{D(#1\Vert #2)}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\allowdisplaybreaks[1]
+\setlength{\emergencystretch}{1em}
+\clubpenalty=10000
+\widowpenalty=10000
+\raggedbottom
+
+\title{The Dimension Exponent of Adversarial\\Bandit Convex Optimization}
+\author{Qian Peng \and Peiwei Wu}
+\date{December 19, 2026}
+
+\begin{document}
+\maketitle
+\vspace{-1.2em}
+\begingroup
+\renewcommand{\thefootnote}{}
+\footnotetext{Corresponding author: Qian Peng, \href{mailto:qianpeng@student.unimelb.edu.au}{\texttt{qianpeng@student.unimelb.edu.au}}.}
+\endgroup
+
+\begin{abstract}
+For one-point bandit convex optimization on the Euclidean unit ball, we prove
+that expected static regret is at least $c\sqrt\eta\,d^{3/2}\sqrt T$ in the
+worst case. This holds for $0<\eta\le1$, $d\ge\max\{4096,256/\eta\}$ and
+every $T\ge\lceil d^{4+\eta}\rceil$, with $c=10^{-4}/192$.
+The losses are fixed before play, take values in $[0,1]$, are $1/8$-Lipschitz,
+and share a minimizer. This matches the upper bound of Bakhtiari, Jamieson,
+Lattimore and Ratliff up to logarithmic factors. Each block of rounds hides a
+new direction. A support function keeps one comparator optimal throughout,
+revealing future directions only on a small spherical cap. We control the
+divergence of the whole transcript rather than the probability of ever visiting
+a cap. Geometrically decreasing comparator coordinates allow a linear number of
+blocks without a logarithmic loss.
+\end{abstract}
+
+\section{The problem and the bounds}\label{sec:intro}
+
+Can changing losses force large regret even if their minimizer never moves?
+On a Euclidean ball they can force the $d^{3/2}$ dependence conjectured by
+Bubeck, Eldan and Lee~\cite[Conjecture~1]{BEL} for the general adversarial problem.
+
+Let $K=B_2^d=\{y\in\RR^d:\norm{y}\le 1\}$, with the Euclidean norm. An
+oblivious adversary fixes measurable convex functions $f_t:K\to[0,1]$ before
+play. A policy $\pi$ selects $Y_t\in K$ using its private random seed and the
+earlier actions and observations. Its only observation at time $t$ is the exact
+value $Z_t=f_t(Y_t)$. Write
+\begin{equation}\label{eq:model}
+ R_T=\sum_{t=1}^T f_t(Y_t)-\inf_{x\in K}\sum_{t=1}^T f_t(x),
+ \qquad \Reg=\inf_{\pi}\sup_{f_{1:T}}\EE_\pi R_T .
+\end{equation}
+The sequences are deterministic. Our instances attain the infimum over $x$.
+All logs are natural.
+
+\begin{theorem}[Large horizons]\label{thm:main}
+For every fixed $0<\eta\le 1$, every integer $d\ge\max\{4096,256/\eta\}$ and
+every integer $T\ge\lceil d^{4+\eta}\rceil$,
+\begin{equation}\label{eq:main}
+ \boxed{\displaystyle \Reg\ \ge\ \frac{10^{-4}}{192}\sqrt{\eta}\,d^{3/2}\sqrt T .}
+\end{equation}
+The bound holds even if the losses are $1/8$-Lipschitz and have a common
+minimizer. There is no upper restriction on $T$.
+\end{theorem}
+
+In particular, $\eta=1/2$ gives a universal coefficient for $T\ge\lceil
+d^{9/2}\rceil$. A second choice of parameters gives a bound for shorter
+horizons as well.
+
+\begin{theorem}[All horizons]\label{thm:all}
+For integers $d\ge4096$ and $T\ge1$, even with these restrictions,
+\begin{equation}\label{eq:all}
+ \Reg\ \ge\ \frac{10^{-4}}{12\sqrt{128}}
+ \min\left\{T,\ \sqrt d\,T^{3/4},\quad
+                \frac{d^{3/2}\sqrt T}{\sqrt{\log(2d)}}\right\}.
+\end{equation}
+\end{theorem}
+
+\paragraph{Matching the upper bound.}
+Theorem~2 of Bakhtiari, Jamieson, Lattimore and Ratliff~\cite{BJLR} allows
+adaptive losses, conditionally subgaussian observation noise, and the static
+benchmark in~\eqref{eq:model}. Take zero noise and rescale the domain to
+$K'=\sqrt d\,K$, with losses $y\mapsto f_t(y/\sqrt d)$. This preserves all
+observations and regret. The body contains the unit ball and lies in the ball
+of radius $2d$. Its gauge on the unit sphere is $1/\sqrt d$, so the parameter
+$M$ in that theorem is $1/\sqrt d$. With failure probability $1/(2T)$ for
+$T\ge2$, their high-probability bound is $O(d^{3/2}\sqrt T\log^5(2dT))$;
+the exceptional event adds at most $1/2$ in expectation since $R_T\le T$.
+Consequently, in the range of Theorem~\ref{thm:main},
+\begin{equation}\label{eq:sandwich}
+ \frac{10^{-4}}{192}\sqrt\eta\, d^{3/2}\sqrt T
+ \ \le\ \Reg\ \le\ C d^{3/2}\sqrt T\log^5(2dT)
+\end{equation}
+for a universal $C$. Thus $\Reg=\widetilde\Theta_\eta(d^{3/2}\sqrt T)$,
+where the tilde suppresses logarithms in $d$ and $T$. The same comparison
+holds if one allows nonanticipating adaptive adversaries instead. Only the
+upper inequality uses an external theorem.
+
+\paragraph{Scope and related lower bounds.}
+Rajaraman and Han~\cite[Theorem~1.2]{RH} prove an
+$\Omega(d^{4/3}\sqrt T)$ lower bound in the large-horizon regime of
+\emph{stochastic} bandit convex optimization. Their construction hides a
+region of informative queries around a fixed graph. Here the exponent of $d$
+is larger by $1/6$, but the hard distribution changes at predetermined block
+boundaries. The result does not increase the stochastic lower bound.
+The preprint of mt0-svg~\cite{MT} gives a lower bound of order
+$d^{3/2}\sqrt T/\log d$ against an adaptive adversary on general convex bodies
+for $d\ge4\cdot10^6$ and $T\ge d^{10}$. We obtain the leading power on the ball with losses fixed
+in advance, without the logarithmic divisor, and with a common minimizer.
+
+The absence of a logarithm in~\eqref{eq:main} concerns the lower bound.
+In fact, Gao and Gao~\cite{GG} show that bounded convex losses on an interval
+can force $\Omega(\sqrt{T\log(2T)})$ regret. Composing their losses with
+$y\mapsto(1+y_1)/2$ embeds that game in $K$. Thus, for the full class
+in~\eqref{eq:model}, an $O(d^{3/2}\sqrt T)$ upper bound without logarithms
+cannot hold for arbitrarily large $T$ at fixed $d$.
+
+\section{How the blocks fit together}\label{sec:plan}
+
+Suppose we associate to each block $i$ a unit vector $h_i$ orthogonal to the
+earlier vectors. A learner should have to discover $h_i$ in order to do well
+in that block. The immediate difficulty is the benchmark: the learner need
+only compete with one point, not with a sequence of unrelated directions.
+We put the desired coordinates $\alpha_i$ into a single point
+$x_*=\sum_i\alpha_i h_i$. This raises two issues.
+
+First, when $\alpha_i$ is small, a learner can probe much farther than
+$\alpha_i$ in a direction of its choice. A radial penalty that dominates the
+directional loss at large radii would prevent such amplification. But the
+coordinates assigned to later blocks can make even $x_*$ incur this penalty.
+We therefore cut a cap from the \emph{dual} ball defining the penalty. The cut
+lowers the penalty at $x_*$ without changing it in most query directions.
+
+Second, the location of the cut depends on the future vectors. We analyze an
+auxiliary experiment in which the penalty is radial, then bound the change
+in the joint law of the hidden vectors and observations. A cap need not be
+missed on every round. Its effect on the one-round divergence scales as the
+\emph{square} of the loss amplitude, which is of order $1/T$ at long horizons
+for fixed $d$. This is what makes the comparison uniform in $T$.
+
+The following proposition separates these two arguments from the choice of
+coordinates. Fix integers $d\ge4096$, $T\ge1$ and
+$1\le m\le\min\{T,d/2\}$. For positive weights $\alpha_1,\ldots,\alpha_m$
+with $\sum_i\alpha_i^2\le1$, set
+\begin{equation}\label{eq:parameters}
+ a=\min_i\alpha_i,\qquad p_*=d-m+1,\qquad R_i^2=\sum_{j>i}\alpha_j^2,
+ \qquad \delta=\max_i\delta_i,
+\end{equation}
+where $R_i\ge0$ and
+\begin{equation}\label{eq:delta}
+ \delta_i=\begin{cases}
+ \exp\!\left(-p_*\alpha_i^2/(2R_i^2)\right),&R_i>0,\\
+ 0,&R_i=0.
+ \end{cases}
+\end{equation}
+
+\begin{proposition}[Weighted blocks]\label{prop:weighted}
+Under these conditions, if $a\ge d^{-1}$ and $\delta\le(2d)^{-16}$, then
+there is a distribution over complete loss sequences satisfying the restrictions
+of Theorem~\ref{thm:main} under which every policy has
+\begin{equation}\label{eq:weighted}
+ \EE R_T\ \ge\ \frac{10^{-4}}{12}\min\{aT,\ d\sqrt{mT}\}.
+\end{equation}
+\end{proposition}
+
+For large $T$, each block contributes on the scale $d\sqrt{T/m}$. The aim
+is therefore to take $m$ proportional to $d$. The ratio in~\eqref{eq:delta}
+compares $\alpha_i^2$ to the \emph{remaining} squared mass, not to the mass of
+the whole vector. This distinction will allow us to choose $m$ that large.
+We prove Proposition~\ref{prop:weighted} in Sections~\ref{sec:construction}--\ref{sec:transfer}
+and choose the weights in Section~\ref{sec:weights}.
+
+\section{One comparator for all the blocks}\label{sec:construction}
+
+Split the rounds into $m$ deterministic consecutive blocks whose lengths
+differ by at most one. Write $i(t)$ for the block containing round $t$. Define
+\begin{equation}\label{eq:scale}
+ \gamma=10^{-4}\min\{a,\ d\sqrt{m/T}\}.
+\end{equation}
+Draw independent uniform sign rows $\sigma_i\in\{-1,1\}^{p_i}$,
+$p_i=d-i+1$, and independent $U_t\sim\operatorname{Unif}[0,1]$, all mutually
+independent and independent of the learner's seed. All draws take place before
+the first action.
+
+\subsection{The frame and the support function}
+
+Starting with $B_1=I_d$, let $B_i$ have orthonormal columns spanning the
+orthogonal complement of $h_1,\ldots,h_{i-1}$ and put
+\begin{equation}\label{eq:frame}
+ h_i=B_i\frac{\sigma_i}{\sqrt{p_i}},\qquad
+ P_i=B_i B_i^\top=I_d-\sum_{j<i} h_jh_j^\top .
+\end{equation}
+Use a deterministic basis at each of the finitely many prefixes, for example
+Gram--Schmidt on projected coordinate vectors in order, skipping zeros.
+
+The $h_i$ form an orthonormal
+frame; the independent objects here are the sign rows, not the axes.
+In particular,
+\begin{equation}\label{eq:comparator}
+ x_*=\sum_{j=1}^m\alpha_j h_j\in K,\qquad
+ \ip{h_i}{x_*}=\alpha_i,\qquad x_i=P_ix_*=\sum_{j\ge i}\alpha_jh_j .
+\end{equation}
+Indeed $\norm{x_*}^2=\sum_j\alpha_j^2$. The $x_i$ are projections of one
+comparator, not block-dependent benchmarks.
+
+For block $i$ define a truncated dual ball and its support function by
+\begin{equation}\label{eq:cap}
+ \mathcal C_i=\{u:\norm{u}\le1,\ \ip{u}{x_i}\le 2\alpha_i\},\qquad
+ S_i(w)=\sup_{u\in\mathcal C_i}\ip{u}{w}.
+\end{equation}
+The learner's domain is still $K$. The actual normalized loss $F_i$ and
+its auxiliary, or null, counterpart $F_i^0$ are
+\begin{align}
+ F_i(y)&=\max\left\{0,\ 1-\frac{\ip{h_i}{y}}{\alpha_i},\;
+                   \frac{2S_i(P_i y)}{\alpha_i}-4\right\},\label{eq:actual}\\
+ F_i^0(y)&=\max\left\{0,\ 1-\frac{\ip{h_i}{y}}{\alpha_i},\;
+                   \frac{2\norm{P_i y}}{\alpha_i}-4\right\}.\label{eq:null}
+\end{align}
+Only the former uses rows later than $i$.
+
+\begin{lemma}[Geometry]\label{lem:geometry}
+Both functions are convex and $2/\alpha_i$-Lipschitz on $K$, with
+\begin{equation}\label{eq:range}
+ 0\le F_i(y)\le F_i^0(y)\le 2/\alpha_i,\qquad F_i(x_*)=0.
+\end{equation}
+If they differ at $y$, then $P_i y\ne0$ and
+\begin{equation}\label{eq:switch}
+ \left\langle\frac{P_i y}{\norm{P_i y}},x_i\right\rangle>2\alpha_i.
+\end{equation}
+At each fixed $y$ with $r=\norm{P_i y}/\alpha_i\ge5$, the value $F_i^0(y)$
+equals $2r-4$ for every choice of the current sign row.
+\end{lemma}
+
+\begin{proof}
+The support function is a supremum of linear functions with slopes in the unit
+ball, so it is convex and $1$-Lipschitz. Since $0\in\mathcal C_i\subseteq K$,
+$0\le S_i(w)\le\norm{w}$. If $w\ne0$ and $w/\norm{w}\in\mathcal C_i$, this
+unit vector attains the upper bound. At $w=0$ equality is automatic. This
+proves~\eqref{eq:switch}. Moreover,
+\[
+ S_i(x_i)=\min\{\norm{x_i},2\alpha_i\},
+\]
+by taking the largest feasible multiple of $x_i/\norm{x_i}$. Together
+with~\eqref{eq:comparator}, this gives $F_i(x_*)=0$.
+
+Linear composition with $P_i$ and pointwise maxima preserve convexity and
+give the asserted Lipschitz constants. Since
+$|\ip{h_i}{y}|\le\norm{P_i y}\le1$ and $\alpha_i\le1$, the affine term is
+at most $1+1/\alpha_i\le2/\alpha_i$. The remaining terms also satisfy the
+upper bound in~\eqref{eq:range}. Finally $2r-4\ge1+r$ for $r\ge5$, so the
+radial term in~\eqref{eq:null} dominates even the largest possible affine term.
+\end{proof}
+
+\subsection{Bounded losses and the static benchmark}
+
+For $s\in[0,1/2]$ write $g_s(u)=u+su(1-u)$ and let $\nu_s$ be the law
+of $g_s(U)$ for a uniform $U$ on $[0,1]$. Our actual loss at time $t$ is
+\begin{equation}\label{eq:loss}
+ f_t(y)=g_{\gamma F_{i(t)}(y)}(U_t)
+       =U_t+\gamma U_t(1-U_t)F_{i(t)}(y).
+\end{equation}
+The same $U_t$ defines the function on the entire ball. It is not an
+additional random perturbation of the observation. Since $\gamma\le a/4$,
+both $\gamma F_i$ and $\gamma F_i^0$ lie in $[0,1/2]$. The map $g_s$ fixes
+the endpoints and $1/2\le g_s'(u)=1+s(1-2u)\le3/2$. Thus for \emph{every}
+realization $f_t$ is $[0,1]$-valued. Its coefficient of $F_i$ is nonnegative
+and at most $\gamma/4$, so it is convex and $\gamma/(2\alpha_i)\le1/8$
+is a Lipschitz bound.
+
+For each realization, including endpoint values of the uniforms,
+\begin{equation}\label{eq:minimum}
+ \min_{x\in K}\sum_{t=1}^T f_t(x)
+ =\sum_{t=1}^T f_t(x_*)=\sum_{t=1}^T U_t
+ =\sum_{t=1}^T\min_{x\in K} f_t(x).
+\end{equation}
+The common baseline need not be small. Subtracting it leaves
+$R_T=\gamma\sum_t U_t(1-U_t)F_{i(t)}(Y_t)$. Conditional on all sign rows,
+the seed and the past uniforms, $Y_t$ is fixed while $U_t$ is still uniform.
+Since $\int_0^1 u(1-u)\,du=1/6$, we have
+\begin{equation}\label{eq:regret}
+ \EE R_T=\frac{\gamma}{6}\,\EE_{\PP}\sum_{t=1}^T F_{i(t)}(Y_t),
+\end{equation}
+where $\PP$ is the actual law defined next. In contrast,
+$F_i^0(x_*)=\max\{0,2\norm{x_i}/\alpha_i-4\}$ can be positive. We will
+never compare regrets computed with two different minimizers.
+
+\subsection{Two transcript laws}
+
+Use the same policy and prior in two experiments. Under $\PP$ the learner
+observes~\eqref{eq:loss} at $Y_t$; under $\QQ$ replace $F_i$ by $F_i^0$
+there. These are joint laws of the sign rows, the learner's seed, the actions
+and the observed scalar values. They do \emph{not} include the $U_t$.
+Conditioning also on these uniforms would turn the conditional feedback laws
+into point masses that need not coincide.
+
+For distributions with densities $p,q$ relative to a common measure write
+$\KL{P}{Q}=\int p\log(p/q)$ and $\TV(P,Q)=\frac12\int|p-q|$. For later use,
+if $0\le V\le b$ then
+\begin{equation}\label{eq:pinsker}
+ |\EE_P V-\EE_Q V|\le b\,\TV(P,Q)\le b\sqrt{\KL{P}{Q}/2}.
+\end{equation}
+Indeed the positive and negative parts of $p-q$ each have mass $\TV(P,Q)$.
+For the second inequality let $A=\{p\ge q\}$. Jensen's inequality for
+$z\log z$ on $A$ and its complement bounds the divergence below by the
+binary divergence between $P(A)$ and $Q(A)$. As a function of its first
+argument $r$, the latter has second derivative $1/[r(1-r)]\ge4$ and vanishes
+with zero derivative at equality. Thus it is at least
+$2(P(A)-Q(A))^2$, with boundary cases obtained by limits.
+
+\begin{lemma}[Scalar feedback]\label{lem:channel}
+For $s,t\in[0,1/2]$, the law $\nu_s$ has mean $1/2+s/6$ and density
+$p_s(z)=((1+s)^2-4sz)^{-1/2}$ on $[0,1]$. It satisfies
+\begin{equation}\label{eq:channel}
+ \frac{(s-t)^2}{18}\le\KL{\nu_s}{\nu_t}\le54(s-t)^2 .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The mean follows by integration. With $u_s=g_s^{-1}(z)$, change of variables
+gives $p_s(z)=1/[1+s(1-2u_s)]\in[2/3,2]$. Squaring the denominator gives
+the stated formula. Differentiating $g_s(u_s)=z$ yields
+\[
+ |\partial_s u_s|=\frac{u_s(1-u_s)}{1+s(1-2u_s)}\le\tfrac12,\qquad
+ |\partial_s\log p_s(z)|
+ =\frac{|1-2u_s-2s\partial_s u_s|}{1+s(1-2u_s)}\le3 .
+\]
+Hence $|\partial_s p_s|\le6$. Using $\log z\le z-1$ and the density bounds,
+\[
+ \KL{\nu_s}{\nu_t}\le\int_0^1\frac{(p_s-p_t)^2}{p_t}\,dz
+ \le\tfrac32\,6^2(s-t)^2 .
+\]
+The lower bound follows from~\eqref{eq:pinsker} applied to the identity
+function and the difference in means.
+\end{proof}
+
+\paragraph{Likelihoods at a fixed history.}
+We use the same chain rule twice. Given initial variables of common law
+(including the seed), the policy at a specified history chooses the same action
+in both experiments. If the feedback parameters at that history are $s_t$
+and $s_t'$, then the likelihood ratio for the observations is the product of
+$p_{s_t}(Z_t)/p_{s_t'}(Z_t)$. The action coordinates are common measurable
+functions of the seed and history. Taking logarithms and conditioning one step
+at a time gives the divergence as
+\begin{equation}\label{eq:chain}
+ \sum_t \EE_{\mathrm{first}}\KL{\nu_{s_t}}{\nu_{s_t'}} .
+\end{equation}
+No continuity of the policy or coupling of realized histories is needed.
+
+\section{Estimating one direction in the null experiment}\label{sec:null}
+
+Under $\QQ$, the history on entering block $i$ is a function of the seed,
+earlier rows and earlier uniforms. Conditional on the seed, the earlier rows
+and this history, $\sigma_i$ is still uniform and the uniforms in the block
+are fresh. We make no such assertion under $\PP$. First we quantify how
+quickly a policy can correlate its queries with a fresh sign row.
+
+\begin{lemma}[Adaptive sign estimation]\label{lem:signs}
+Let $\sigma$ be uniform on $\{-1,1\}^p$, and let $\sigma^{(j)}$ flip its
+$j$th coordinate. A policy makes $n$ adaptive queries with feedback of
+conditional law $\nu_{s_\sigma(y)}$ at query $y$ given the row, seed and
+history. The seed is independent of $\sigma$. Suppose a common feature map
+$v$ into $\RR^p$ satisfies, for all $y,\sigma,j$,
+\begin{equation}\label{eq:flip}
+ \norm{v(y)}\le B,\qquad
+ |s_\sigma(y)-s_{\sigma^{(j)}}(y)|\le\frac{L}{\sqrt p}|v_j(y)|.
+\end{equation}
+If $W$ is a common function of the seed and the $n$ query--feedback pairs with $\norm{W}\le C$,
+then
+\begin{equation}\label{eq:correlation}
+ \left|\EE\left\langle\frac{\sigma}{\sqrt p},W\right\rangle\right|
+ \le \sqrt{54}\,LBC\,\frac{\sqrt n}{p} .
+\end{equation}
+The statement applies conditionally whenever the uniform row, independent
+randomization and stated conditional feedback laws are preserved.
+\end{lemma}
+
+\begin{proof}
+Let $Q_\sigma$ be the law of just the seed and these pairs given the row. Write
+$\operatorname{av}_\sigma$ for the uniform average over rows. By
+\eqref{eq:channel}, \eqref{eq:chain} and~\eqref{eq:flip},
+\[
+ \KL{Q_\sigma}{Q_{\sigma^{(j)}}}
+ \le \frac{54L^2}{p}\,\EE_{Q_\sigma}\sum_{k=1}^n v_j(Y_k)^2 .
+\]
+For every neighbor the expectation is under the \emph{same} numerator law
+$Q_\sigma$. Summing before bounding the squared features gives
+\begin{equation}\label{eq:sumkl}
+ S:=\sum_{j=1}^p\operatorname{av}_\sigma\KL{Q_\sigma}{Q_{\sigma^{(j)}}}
+ \le \frac{54L^2B^2n}{p}.
+\end{equation}
+
+For a scalar statistic $V$ we will use the second-moment estimate
+\begin{equation}\label{eq:hellinger}
+ |\EE_P V-\EE_Q V|
+ \le\sqrt{2(\EE_P V^2+\EE_Q V^2)}\sqrt{\KL{P}{Q}}.
+\end{equation}
+Indeed, for densities $b,c$, apply Cauchy--Schwarz to
+$V(\sqrt b+\sqrt c)(\sqrt b-\sqrt c)$. The first squared factor integrates
+to at most $2(\EE_P V^2+\EE_Q V^2)$, and
+$\int(\sqrt b-\sqrt c)^2\le\KL{P}{Q}$ by applying $-\log z\ge1-z$
+to $z=\sqrt{c/b}$ and integrating against $2b$.
+
+Pair each row with its flip to write
+\[
+ \EE\left\langle\frac{\sigma}{\sqrt p},W\right\rangle
+ =\frac{1}{2\sqrt p}\sum_{j=1}^p\operatorname{av}_\sigma
+ \sigma_j\big(\EE_{Q_\sigma}W_j-\EE_{Q_{\sigma^{(j)}}}W_j\big).
+\]
+Apply~\eqref{eq:hellinger} and then Cauchy--Schwarz over $j$ and $\sigma$.
+The sum of the second-moment terms is
+\[
+ \sum_j\operatorname{av}_\sigma 2\big(\EE_{Q_\sigma}W_j^2+
+ \EE_{Q_{\sigma^{(j)}}}W_j^2\big)
+ =4\operatorname{av}_\sigma\EE_{Q_\sigma}\norm{W}^2\le4C^2,
+\]
+since each flip permutes the rows. The absolute correlation is thus at most
+$C\sqrt{S/p}$, proving~\eqref{eq:correlation} by~\eqref{eq:sumkl}.
+\end{proof}
+
+\subsection{The radial term limits informative queries}
+
+Fix a block $i$ and condition as at the start of this section. Both $P_i$ and
+$B_i$ are now fixed. Put
+\begin{equation}\label{eq:feature}
+ v_i(y)=\begin{cases}
+ B_i^\top P_i y/\alpha_i,&\norm{P_i y}\le5\alpha_i,\\
+ 0,&\norm{P_i y}>5\alpha_i .
+ \end{cases}
+\end{equation}
+We have $\norm{v_i(y)}\le5$ and, writing $F^0_{i,\sigma}$ for the null
+function with current row $\sigma$,
+\begin{align}
+ F^0_{i,\sigma}(y)&\ge1-\left\langle\frac{\sigma}{\sqrt{p_i}},v_i(y)\right\rangle,
+ \label{eq:affine}\\
+ |\gamma F^0_{i,\sigma}(y)-\gamma F^0_{i,\sigma^{(j)}}(y)|
+ &\le \frac{2\gamma}{\sqrt{p_i}}\,|v_{i,j}(y)| .\label{eq:localflip}
+\end{align}
+Inside the indicated radius, use the affine branch and the fact that a maximum
+is $1$-Lipschitz in that branch. Outside it, Lemma~\ref{lem:geometry} gives
+the same value for both rows, at least $6$.
+
+For time $t$ in block $i$, take $n$ to be the number of observations in this
+block \emph{before} time $t$. Apply Lemma~\ref{lem:signs} to just this prefix
+with $W=v_i(Y_t)$, $L=2\gamma$, $B=C=5$. This does not compare subsequent
+blocks, whose projectors could change under a sign flip. Since $p_i\ge d/2$
+and $n\le\lceil T/m\rceil\le2T/m$, averaging the conditional estimate gives
+\begin{align*}
+ \left|\EE_{\QQ}\left\langle\frac{\sigma_i}{\sqrt{p_i}},v_i(Y_t)\right\rangle\right|
+ &\le50\sqrt{54}\,\frac{\gamma\sqrt n}{p_i}
+ \le 100\sqrt{108}\cdot10^{-4}<\tfrac14 .
+\end{align*}
+By~\eqref{eq:affine}, including at the first action of a block,
+\begin{equation}\label{eq:nullcost}
+ \EE_{\QQ} F_{i(t)}^0(Y_t)\ge\tfrac34\qquad(1\le t\le T).
+\end{equation}
+
+\begin{remark}[Conditional, not marginal, masking]
+The zero difference in~\eqref{eq:localflip} at a large radius concerns the
+feedback kernel at a \emph{fixed history and action}. For example, in a first
+block of length at least two with $\alpha_1\le1/6$, query $\alpha_1 e_1$.
+The null parameter is $\gamma(1-\sigma_{11}/\sqrt d)$. Next play
+$5\alpha_1 e_1$ if the observation exceeds $1/2$, and $6\alpha_1 e_1$
+otherwise. The two conditional parameters are $6\gamma$ and $8\gamma$,
+but the probability of selecting the first depends on $\sigma_{11}$ since
+$g_s(u)$ increases strictly in $s$ for $0<u<1$. The marginal second
+observation can therefore depend on the sign. It contributes no additional
+divergence at a given history.
+\end{remark}
+
+\section{Controlling what the caps reveal}\label{sec:transfer}
+
+The null law allowed us to start each block with a fresh row. In the actual
+experiment, earlier observations can convey information about that row.
+We bound the cost of this discrepancy under the null law, where a query may
+depend on the current row but cannot exploit rows not yet used.
+
+\begin{lemma}[A cap at a predictable query]\label{lem:rare}
+For each $t$ in block $i$,
+\begin{equation}\label{eq:rare}
+ \QQ\big(F_i(Y_t)\ne F_i^0(Y_t)\big)\le\delta_i .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Under $\QQ$ condition on the rows through $i$, the seed and the history up to
+the choice of $Y_t$. Denote this information by $\mathcal H$. It fixes $Y_t$
+and leaves the future sign rows independent and uniform, because the null
+history uses only the prefix of rows, the seed and past uniforms. If
+$P_iY_t=0$ the functions agree. Otherwise put $u=P_iY_t/\norm{P_iY_t}$.
+By~\eqref{eq:switch}, a discrepancy implies
+\begin{equation}\label{eq:margin}
+ \left\langle u,\sum_{j>i}\alpha_j h_j\right\rangle
+ > 2\alpha_i-\alpha_i\ip{u}{h_i}\ge\alpha_i .
+\end{equation}
+Thus even perfect alignment with the current axis cannot by itself cause
+a discrepancy. If $R_i=0$, the event is impossible.
+
+For $j>i$, reveal rows $i+1,\ldots,j-1$ before row $j$ and denote the
+enlarged information by $\mathcal H_{j-1}$. This fixes $B_j$. For $s>0$,
+\begin{align*}
+ \EE_{\QQ}\!\left[\exp(s\alpha_j\ip{u}{h_j})\mid\mathcal H_{j-1}\right]
+ &=\prod_{\ell=1}^{p_j}\cosh\!\left(
+       \frac{s\alpha_j(B_j^\top u)_\ell}{\sqrt{p_j}}\right)\\
+ &\le \exp\!\left(\frac{s^2\alpha_j^2\norm{B_j^\top u}^2}{2p_j}\right)
+ \le \exp\!\left(\frac{s^2\alpha_j^2}{2p_*}\right).
+\end{align*}
+Here $\log\cosh z\le z^2/2$ follows by integrating $\tanh z\le z$ for
+$z\ge0$ and using symmetry. Iterating conditional expectations bounds the
+conditional moment generating function of the left side of~\eqref{eq:margin}
+given $\mathcal H$ by $\exp(s^2R_i^2/(2p_*))$. For $R_i>0$, exponential
+Markov with $s=p_*\alpha_i/R_i^2$ gives~\eqref{eq:rare} after averaging.
+\end{proof}
+
+\subsection{Comparing the entire interaction}
+
+In~\eqref{eq:chain}, take the initial variables to be all sign rows and the
+seed, and use $\QQ$ as the first law. Conditional on these variables and the
+history, both feedback laws have positive densities on $[0,1]$. With $i=i(t)$
+inside each sum, we obtain
+\begin{align}
+ \KL{\QQ}{\PP}
+ &=\sum_{t=1}^T\EE_{\QQ}\KL{\nu_{\gamma F_i^0(Y_t)}}{\nu_{\gamma F_i(Y_t)}}
+ \notag\\
+ &\le54\gamma^2\sum_{t=1}^T\EE_{\QQ}\big(F_i^0(Y_t)-F_i(Y_t)\big)^2
+ \le\frac{216\gamma^2 T\delta}{a^2} .\label{eq:joint}
+\end{align}
+For the last inequality we used~\eqref{eq:range} and~\eqref{eq:rare} after
+averaging over the future rows. The order $\QQ$ to $\PP$ matters: the
+predictability in Lemma~\ref{lem:rare} was proved only under $\QQ$.
+There is no union bound over rounds. Even when $T\delta$ is large,
+\begin{equation}\label{eq:energy}
+ \gamma^2 T\le10^{-8}d^2m\le10^{-8}d^3 .
+\end{equation}
+
+\begin{proof}[Proof of Proposition~\ref{prop:weighted}]
+Define on the common joint space
+\[
+ G=\frac1T\sum_{t=1}^T F_{i(t)}(Y_t),\qquad
+ G^0=\frac1T\sum_{t=1}^T F_{i(t)}^0(Y_t).
+\]
+Both lie in $[0,2/a]$. First change the statistic, keeping the law fixed:
+by~\eqref{eq:nullcost} and~\eqref{eq:rare},
+$\EE_{\QQ}G\ge\EE_{\QQ}G^0-2\delta/a\ge3/4-2\delta/a$.
+Then change the law for the \emph{same} statistic $G$, using
+\eqref{eq:pinsker} and~\eqref{eq:joint}:
+\begin{equation}\label{eq:transfer}
+ \EE_{\PP}G\ge\frac34-\frac{2\delta}{a}
+             -\frac{2\sqrt{108}\,\gamma\sqrt{T\delta}}{a^2} .
+\end{equation}
+By~\eqref{eq:energy}, $a\ge d^{-1}$ and $\delta\le(2d)^{-16}$, the two
+subtracted terms sum to at most
+\[
+ 2d(2d)^{-16}+2\sqrt{108}\cdot10^{-4}d^{7/2}(2d)^{-8}<\tfrac14 .
+\]
+Consequently $\EE_{\PP}G\ge1/2$ and~\eqref{eq:regret} gives
+$\EE R_T\ge\gamma T/12$. This equals the right side of~\eqref{eq:weighted}.
+
+The distribution in~\eqref{eq:loss} does not depend on the policy. For each
+randomized policy, the supremum of its seed-averaged regret over deterministic
+oblivious sequences dominates the average under this distribution. Taking the
+infimum over policies therefore gives the same lower bound on $\Reg$.
+\end{proof}
+
+\begin{remark}[Why the horizon need not be bounded]
+The estimate in~\eqref{eq:rare} is for one query, not a guarantee that the two
+experiments agree at every round. For fixed weights and sufficiently large $T$,
+doubling $T$ doubles the number of terms in~\eqref{eq:joint} but halves
+$\gamma^2$. Thus the upper bound on divergence stays fixed while the lower
+bound $\gamma T/12$ grows by $\sqrt2$.
+\end{remark}
+
+\clearpage
+\section{Choosing the comparator coordinates}\label{sec:weights}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} (geometrically decreasing weights)]
+Set
+\begin{equation}\label{eq:geometric}
+ q=\frac{64\log(2d)}{d},\qquad
+ m=\left\lfloor\frac{\eta d}{128}\right\rfloor,\qquad
+ \alpha_i^2=q(1-q)^{i-1}\quad(1\le i\le m).
+\end{equation}
+For $d\ge4096$, $0<q\le1/2$ since $\log(2d)/d$ decreases in this range.
+As $\eta d\ge256$, we have $\eta d/256\le m\le\min\{d/2,T\}$.
+The total squared mass is $1-(1-q)^m\le1$, and
+\[
+ R_i^2=(1-q)^i-(1-q)^m\le(1-q)^i\le\alpha_i^2/q .
+\]
+For every nonempty tail this yields
+$p_*\alpha_i^2/(2R_i^2)\ge dq/4=16\log(2d)$. For the empty tail
+$\delta_i=0$ by definition. Thus $\delta\le(2d)^{-16}$.
+
+The price of this decay is the small last coordinate. Since
+$\log(1-q)\ge-2q$ on $[0,1/2]$, $2qm\le\eta\log(2d)$ and
+$64\log(2d)\ge 2^\eta$, it satisfies
+\begin{equation}\label{eq:last}
+ a^2=q(1-q)^{m-1}\ge q e^{-2qm}\ge q(2d)^{-\eta}
+ \ge d^{-1-\eta}\ge d^{-2}.
+\end{equation}
+The horizon assumption now enters:
+\[
+ \frac{d^2m}{T}\le\frac{d^3}{d^{4+\eta}}=d^{-1-\eta}\le a^2.
+\]
+Hence $\gamma=10^{-4}d\sqrt{m/T}$ and $\gamma^2T=10^{-8}d^2m$ for the
+entire claimed range of $T$. Proposition~\ref{prop:weighted} gives
+\[
+ \Reg\ge\frac{10^{-4}}{12}d\sqrt{mT}
+ \ge\frac{10^{-4}}{12}d\sqrt{\frac{\eta dT}{256}}
+ =\frac{10^{-4}}{192}\sqrt\eta\,d^{3/2}\sqrt T .\qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:all} (equal weights)]
+Put $M=d/(64\log(2d))$, $b=\sqrt T/d$ and take
+\begin{equation}\label{eq:equal}
+ m=\min\{\lfloor M\rfloor,\max\{1,\lfloor b\rfloor\}\},
+ \qquad \alpha_i=1/\sqrt m .
+\end{equation}
+Since $d\ge4096$, $1\le M\le d/2$. We have $1\le m\le\min\{d/2,T\}$,
+$a\ge d^{-1}$ and total squared mass one. Whenever $i<m$,
+$\alpha_i^2/R_i^2=1/(m-i)\ge1/m$, so $\delta_i\le e^{-d/(4m)}\le(2d)^{-16}$.
+The last tail is empty. The minimum in~\eqref{eq:weighted} becomes
+\[
+ \min\left\{T/\sqrt m,\ d\sqrt{mT}\right\}.
+\]
+If $b\le1$ then $m=1$ and this minimum is $T$. Otherwise
+$\min\{M,b\}/2\le m\le b$, so it equals $d\sqrt{mT}$, at least
+\[
+ \frac{1}{\sqrt2}\min\left\{\sqrt d\,T^{3/4},\quad
+        \frac{d^{3/2}\sqrt T}{8\sqrt{\log(2d)}}\right\}.
+\]
+Substitution in~\eqref{eq:weighted} proves~\eqref{eq:all}.
+\end{proof}
+
+The logarithm here comes from the first few blocks: equal coordinates leave
+almost all the squared mass in their tails. In~\eqref{eq:geometric} each block
+instead uses a fixed fraction of the remaining budget. The factor $\sqrt\eta$
+in~\eqref{eq:main} records how many such blocks fit before the loss scale would
+be limited by the smallest coordinate. The argument does not give the same
+constant at $T=d^4$ by sending $\eta$ to zero.
+
+\clearpage
+\appendix
+\section{Reproducible finite checks}\label{sec:checks}
+
+The accompanying \texttt{verify.py} requires only the Python standard library.
+It checks selected instances of the argument; none of its numerical tests is
+a premise of either theorem. We give the formulas needed to reproduce the
+calculations independently.
+
+\paragraph{Geometry.}
+One can implement~\eqref{eq:frame} by reflecting the first remaining coordinate
+into the current normalized sign row, then discarding that column before the
+next block. For the support in~\eqref{eq:cap}, return $\norm{w}$ when
+$\ip{w}{x_i}\le 2\alpha_i\norm{w}$, including $w=0$. Otherwise set
+$e=x_i/\norm{x_i}$, $c=2\alpha_i/\norm{x_i}<1$ and $b=\ip{w}{e}$. Then
+\begin{equation}\label{eq:numericcap}
+ S_i(w)=cb+\sqrt{1-c^2}\,\norm{w-be}.
+\end{equation}
+Indeed the unconstrained maximizer violates the cut, so the constraint
+$\ip{u}{e}=c$ binds: any maximizer with slack could move toward
+$w/\norm{w}$ and improve. The transverse component of $u$ has available
+radius $\sqrt{1-c^2}$. Evaluating the transverse norm directly avoids
+subtracting nearly equal squared norms. The tests probe either side of the
+cut, the radial tie at $5\alpha_i$, the common minimizer, and sign flips.
+
+\paragraph{Directional divergence.}
+To check Lemma~\ref{lem:channel} independently of density quadrature, take
+$s>0$, $E=(s-t)(1-st)$ and $B=1+t^2-2st$. Substitute $z=g_s(u)$ and
+$v=1+s-2su$ into the defining integral. Integration by parts gives
+\begin{align*}
+ \KL{\nu_s}{\nu_t}
+ &=\frac{1}{4s}\int_{1-s}^{1+s}\log\frac{tv^2+E}{sv^2}\,dv\\
+ &=\frac{1}{2s}\left[(1+s)\log\frac{1+t}{1+s}
+   -(1-s)\log\frac{1-t}{1-s}+J\right],\\
+ J&=\int_{1-s}^{1+s}\frac{E}{tv^2+E}\,dv
+   =\frac{2E}{B}\sum_{k=0}^\infty\frac{(-4tE/B^2)^k}{2k+1}.
+\end{align*}
+For the series, $w=(v-1+s)/(t(1-s)v+E)$ transforms $J$ into
+$\int_0^{2/B} E/(1+tEw^2)\,dw$. The geometric expansion converges uniformly:
+if $E<0$, use $B^2+4tE=(1-t^2)^2>0$; otherwise $4tE\le1/4$ and $B\ge3/4$.
+For $s=0<t$, direct integration gives
+\[
+ \KL{\nu_0}{\nu_t}
+ =\frac{(1+t)^2\log(1+t)-(1-t)^2\log(1-t)}{4t}-\frac12 .
+\]
+For $s=t$ the divergence is zero. The script uses 75-digit decimal arithmetic
+for the series and compares the results with Simpson quadrature of the
+density expression on a separate grid.
+
+\paragraph{A check with nonzero transcript divergence.}
+Take $d=4$, $m=2$, weights $(1/8,3/4)$, block lengths $(2,1)$ and
+$\gamma=10^{-4}/8$. Play $e_1$, repeat it if $Z_1\ge1/2$ and play zero
+otherwise, then play $e_1$. Write $A=F_1(e_1)$ and $B=F_2(e_1)=F_2^0(e_1)$.
+Here $F_1^0(e_1)=12$ and $h(s)=\nu_s([1/2,1])=1-1/(1+s+\sqrt{1+s^2})$.
+For each frame, the contributions to the joint divergence and actual expected
+regret, respectively, are
+\[
+ (1+h(12\gamma))\KL{\nu_{12\gamma}}{\nu_{\gamma A}},\qquad
+ \frac\gamma6\big[(1+h(\gamma A))A+1-h(\gamma A)+B\big].
+\]
+The branch probabilities differ because the expectations are under different
+laws. Averaging over the $2^{4+3}=128$ sign arrays gives about
+$9.4664\cdot10^{-11}$ and $3.9075\cdot10^{-5}$, respectively. This small
+example deliberately exposes the cap; it is not in the theorem's range.
+
+\paragraph{Horizon arithmetic.}
+For $\eta=r/s$ rational, the first allowed horizon $N$ is certified by
+$(N-1)^s<d^{4s+r}\le N^s$. In particular, $\eta=1/2$ uses the integer
+square root $N=1+\lfloor\sqrt{d^9-1}\rfloor$. For $d=4097$ this is
+$18034198176219294$; a floating-point power followed by a ceiling can round
+down. For each parameter pair, the script checks $T=N,N+1,2^d$ using rational
+arithmetic for $\gamma^2T$, the squared transfer inequality and the squared
+regret coefficient. The table gives rounded values. The last column is a
+bound from~\eqref{eq:joint} using $a\ge1/d$ and $\delta\le(2d)^{-16}$,
+not a policy-independent value of the divergence. For instance, a policy that
+always plays zero has joint divergence zero and expected regret $\gamma T/6$.
+
+\begin{center}
+\small
+\begin{tabular}{rrrrr}
+\toprule
+$d$ & $\eta$ & $m$ & $(\gamma T/12)/(d^{3/2}\sqrt T)$
+ & $216\cdot10^{-8}d^4m(2d)^{-16}$\\
+\midrule
+4096 & $1/16$ & 2  & $1.8414\cdot10^{-7}$ & $2.9559\cdot10^{-54}$\\
+4096 & $1/2$  & 16 & $5.2083\cdot10^{-7}$ & $2.3647\cdot10^{-53}$\\
+4096 & $1$    & 32 & $7.3657\cdot10^{-7}$ & $4.7294\cdot10^{-53}$\\
+4097 & $1/2$  & 16 & $5.2077\cdot10^{-7}$ & $2.3578\cdot10^{-53}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Author contributions and use of AI.} Qian Peng and Peiwei Wu conceived the project, designed the research strategy, and supervised the verification and manuscript preparation. Large language models (Antigravity) were used as research assistants for proof exploration, computational verification scripts, and LaTeX drafting; all mathematical arguments and final claims were reviewed and verified by the authors.
+
+\begin{thebibliography}{9}
+\bibitem{BJLR}
+Alireza Bakhtiari, Kevin Jamieson, Tor Lattimore, and Lillian Ratliff.
+\newblock Adversarial bandit convex optimization with $d^{3/2}\sqrt n$ regret.
+\newblock \arxiv{2611.33531v1}, November 24, 2026.
+
+\bibitem{BEL}
+S\'ebastien Bubeck, Ronen Eldan, and Yin Tat Lee.
+\newblock Kernel-based methods for bandit convex optimization.
+\newblock \arxiv{1607.03084v1}, July 11, 2016.
+
+\bibitem{GG}
+Andrew Gao and William Gao.
+\newblock The minimax regret of convex bandits on an interval.
+\newblock \arxiv{2612.22929v1}, December 14, 2026.
+
+\bibitem{MT}
+mt0-svg.
+\newblock Optimal regret for adversarial bandit convex optimisation in polynomial time.
+\newblock Version 2.5.0, Zenodo, November 29, 2026.
+\href{https://doi.org/10.5281/zenodo.24659708}{doi:10.5281/zenodo.24659708}.
+
+\bibitem{RH}
+Nived Rajaraman and Yanjun Han.
+\newblock The price of hidden curvature: Improved lower bounds for bandit convex optimization.
+\newblock \arxiv{2607.18652v3}, August 20, 2026.
+\end{thebibliography}
+\end{document}

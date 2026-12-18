@@ -1,0 +1,27 @@
+{
+  "title": "The Dimension Exponent of Adversarial Bandit Convex Optimization",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "version": "v1.0.0",
+  "publication_date": "2026-12-19",
+  "language": "eng",
+  "creators": [
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485"
+    },
+    {
+      "name": "Wu, Peiwei",
+      "orcid": "0009-0008-3096-1669"
+    }
+  ],
+  "description": "We prove a lower bound of (10^-4 / 192) sqrt(eta) d^(3/2) sqrt(T) on minimax expected static regret for one-point bandit convex optimization on the Euclidean unit ball. For every fixed 0 < eta <= 1 and integer d >= max{4096, 256/eta}, the bound holds for every integer T >= ceil(d^(4+eta)), without an upper cutoff. The adversary fixes the entire sequence before play. The convex losses are bounded in [0,1], are 1/8-Lipschitz, and have a common minimizer. Sequential hidden directions, caps in the dual ball and geometrically decreasing comparator coordinates yield the lower bound without a logarithmic loss. The preprint includes a separate all-horizons bound and a standalone verification script.",
+  "keywords": [
+    "bandit convex optimization",
+    "minimax regret",
+    "oblivious adversaries",
+    "online learning",
+    "lower bounds"
+  ],
+  "notes": "Corresponding author: Qian Peng (qianpeng@student.unimelb.edu.au)."
+}

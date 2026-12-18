@@ -1,0 +1,42 @@
+cff-version: 1.2.0
+message: "Please cite the accompanying preprint using the preferred citation."
+type: software
+title: "The Dimension Exponent of Adversarial Bandit Convex Optimization"
+version: "v1.0.0"
+date-released: "2026-12-19"
+authors:
+  - given-names: Qian
+    family-names: Peng
+    email: qianpeng@student.unimelb.edu.au
+    orcid: "https://orcid.org/0009-0009-2486-2485"
+  - given-names: Peiwei
+    family-names: Wu
+    orcid: "https://orcid.org/0009-0008-3096-1669"
+contact:
+  - given-names: Qian
+    family-names: Peng
+    email: qianpeng@student.unimelb.edu.au
+abstract: >-
+  Reproducible numerical and exact arithmetic checks for a sequential-cap
+  lower bound on expected static regret in one-point bandit convex optimization.
+keywords:
+  - bandit convex optimization
+  - minimax regret
+  - oblivious adversaries
+  - online learning
+  - lower bounds
+preferred-citation:
+  type: unpublished
+  status: preprint
+  title: "The Dimension Exponent of Adversarial Bandit Convex Optimization"
+  authors:
+    - given-names: Qian
+      family-names: Peng
+      email: qianpeng@student.unimelb.edu.au
+      orcid: "https://orcid.org/0009-0009-2486-2485"
+    - given-names: Peiwei
+      family-names: Wu
+      orcid: "https://orcid.org/0009-0008-3096-1669"
+  year: 2026
+  date-published: "2026-12-19"
+  version: "v1.0.0"
