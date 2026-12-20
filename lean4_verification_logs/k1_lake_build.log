@@ -1,0 +1,18 @@
+# Command: LEAN_NUM_THREADS=4 lake --wfail build
+# Lean: Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+# Lake: Lake version 5.0.0-src+eb6cafb (Lean version 4.35.0)
+✔ [3328/3349] Built ML2BCOLean.LowerBounds (38s)
+ℹ [3343/3349] Replayed ML2BCOLean.PerspectiveFilterDet
+info: ML2BCOLean/PerspectiveFilterDet.lean:1153:0: Error in Linarith.normalizeDenominatorsLHS: Expr.rewrite may not produce subgoals.
+info: ML2BCOLean/PerspectiveFilterDet.lean:2439:15: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+✔ [3346/3349] Built ML2BCOLean.StochasticMain (58s)
+✔ [3347/3349] Built ML2BCOLean.SpecGate (5.1s)
+✔ [3348/3349] Built ML2BCOLean (3.3s)
+Build completed successfully (3349 jobs).
+# Exit: 0
+# Elapsed: 108s

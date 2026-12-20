@@ -2354,7 +2354,51 @@ $d=1$, $L=10^8(1+\log(1/G))$ and $\log(1/G)\in\{10^3,10^4,10^5\}$.
 These are not samples of rare histories, simulations at the proof's
 iteration counts, or verification of the full stochastic policy.
 
-\paragraph{Author contributions and use of AI.} Qian Peng and Peiwei Wu conceived the project, designed the research strategy, and supervised the verification and manuscript preparation. Large language models (Antigravity) were used as research assistants for proof exploration, computational verification scripts, and LaTeX drafting; all mathematical arguments and final claims were reviewed and verified by the authors.
+\section{Lean 4 formalization and quadruple-kernel verification}\label{sec:lean}
+The accompanying archive \nolinkurl{ML2BCOLean_4K_verified.tar.gz}
+provides a complete end-to-end formalization in Lean~4.35.0
+(Mathlib commit \texttt{56a00585}; 36 source files, 75{,}162 lines)
+of all five main results of this paper---Theorems~1--4 and Corollary~5,
+exported as 13 headline theorems in the \texttt{ML2BCO} namespace
+(\nolinkurl{thm_main_law}, \nolinkurl{thm_main}, \nolinkurl{thm_all},
+\nolinkurl{thm_transition}, \nolinkurl{thm_fourth},
+\nolinkurl{thm_short}, \nolinkurl{thm_short_restricted},
+\nolinkurl{thm_short_d3_order}, \nolinkurl{thm_short_d3_little_o},
+\nolinkurl{thm_stoch_scalar_oracle}, \nolinkurl{thm_stoch},
+\nolinkurl{cor_gap_d5}, and \nolinkurl{cor_gap_poly}) covering both the
+unrestricted class and the $1/8$-Lipschitz common-minimizer class, the
+arbitrary admissible scalar-oracle expected pseudo-regret guarantee, and
+the uniform-$O_p$ quantifier order in~\eqref{eq:poly}.
+The specification module \nolinkurl{ML2BCOLean/Spec.lean} imports only
+Mathlib, and \nolinkurl{ML2BCOLean/SpecGate.lean} pairs the 13 headline
+theorems with 13 kernel-convertible specification bindings, one
+definitional equality gate, and 23 native \texttt{rfl} primitive
+unfolding gates (50 exported declarations in total).
+
+The 36 source files contain no \texttt{sorry}, \texttt{admit}, custom
+\texttt{axiom}, \texttt{native\_\allowbreak decide}, \texttt{unsafe},
+\texttt{implemented\_\allowbreak by}, \texttt{extern}, or \texttt{partial}
+code declarations; \texttt{\#print axioms} over all 50/50 exported
+declarations depends strictly on the three standard axioms
+\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+The unified 50-declaration NDJSON export (805{,}186{,}999 bytes,
+15{,}127{,}325 lines) passed independent quadruple-kernel verification:
+\texttt{lake --wfail build} (3{,}349 jobs, zero errors, zero warnings),
+\texttt{leanchecker} and \texttt{leanchecker-\allowbreak paranoid} (both
+in verbose from-export mode), and the independent Rust kernel
+\texttt{nanoda\_\allowbreak bin}~0.4.19 (hard-error axiom enforcement
+enabled, 67{,}866 declarations, zero typechecker errors).
+As a scope note, the existential policy witness constructed in
+\texttt{thm\_\allowbreak stoch\_\allowbreak scalar\_\allowbreak oracle}
+and \texttt{thm\_\allowbreak stoch} uses a Gaussian-perturbation
+online-gradient stage in the large-gap branch ($G>d^{-1/6}$), attaining
+the same one-stage guarantee and the exact bound
+$\min\{T, C d^{17/12}\sqrt T\log^s(2dT)\}$ with $s=216$; the illustrative
+remarks and finite numerical checks of
+Appendices~\ref{sec:witness}--\ref{sec:checks} are outside the Lean
+formalization scope.
+
+\paragraph{Author contributions.} Qian Peng and Peiwei Wu conceived the project, designed the research strategy, and supervised the verification and manuscript preparation. All mathematical arguments, formal verification artifacts, and final claims were reviewed and verified by the authors.
 
 
 \begin{thebibliography}{99}

@@ -1,0 +1,9 @@
+# Command: RAYON_NUM_THREADS=2 RUST_MIN_STACK=268435456 nanoda_bin verification_logs/nanoda_config.json
+# Version: nanoda_bin 0.4.19
+# Export SHA-256: e41fe4075dd752b025df7c833ee7bf1c05b1c3e643b526f79da6760a771fce5d
+Checked 67866 declarations with no typechecker errors, 1 pretty printer errors: [
+    "Unable to print axioms",
+]
+# Exit: 0
+# Elapsed: 215s
+# Peak RSS: 904MB

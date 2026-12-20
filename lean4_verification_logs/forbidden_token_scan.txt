@@ -1,0 +1,3 @@
+# Command: grep -rnE "\b(sorry|admit|native_decide|unsafe|implemented_by|extern|partial)\b|^\s*axiom\b" ML2BCOLean/ ML2BCOLean.lean
+ML2BCOLean/WidthBound.lean:1044:/-- Pointwise directional partial derivative of `gaussMollifyGrad l ε` along `v` tested against `u`:
+ML2BCOLean/HermiteChebyshev.lean:2022:`f` is approximated in `L^2` by its Hermite partial sums `S_K f`, and `∑' ν, c_ν(f)^2 = E[f^2]`. -/

@@ -1,0 +1,6 @@
+# Command: lake env leanexport ML2BCOLean -- $(grep -v "^#" verification_logs/export_targets.txt)
+# Target count: 50
+# Exit: 0
+# Elapsed: 105s
+# Bytes: 805186999
+# Lines: 15127325

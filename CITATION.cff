@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "Please cite the accompanying preprint using the preferred citation. The concept DOI covers all releases."
 type: software
 title: "A Dimension Gap in Bandit Convex Optimization: Stochastic versus Adversarial Regret"
-version: "2.1.0"
-date-released: "2026-12-19"
+version: "2.2.0"
+date-released: "2026-12-20"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.25394601"
@@ -44,10 +44,10 @@ preferred-citation:
       family-names: Wu
       orcid: "https://orcid.org/0009-0008-3096-1669"
   year: 2026
-  date-published: "2026-12-19"
-  version: "2.1.0"
+  date-published: "2026-12-20"
+  version: "2.2.0"
   identifiers:
     - type: doi
       value: "10.5281/zenodo.25394601"
       description: "Concept DOI covering all versions of the preprint."
-  notes: "Previous version 2.0.0: 10.5281/zenodo.25397124."
+  notes: "Includes full 4-kernel Lean 4 formalization (ML2BCOLean_4K_verified.tar.gz)."

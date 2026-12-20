@@ -1,0 +1,12 @@
+ML2BCOLean Quadruple-Kernel Verification Summary (2026-12-20)
+Toolchain: Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+Mathlib rev: 56a005855ea17e0b0958f73ec801ae140b0a1679
+Source files: 36 .lean files (34 library modules + Audit.lean + root ML2BCOLean.lean)
+Exported target declarations: 50 (13 headline theorems + 13 Spec-Gate headline bindings + specGate_eq_thm_main_law + 23 rfl primitive unfolding gates; listed verbatim in verification_logs/export_targets.txt)
+Export artifact: ml2bco_export.ndjson (805186999 bytes, 15127325 lines, elapsed 105s, SHA-256 e41fe4075dd752b025df7c833ee7bf1c05b1c3e643b526f79da6760a771fce5d)
+K1 (LEAN_NUM_THREADS=4 lake --wfail build): EXIT 0, 3349 jobs, 0 errors, 0 warnings, elapsed 108s
+Axiom Audit (lake env lean ML2BCOLean/Audit.lean): EXIT 0, 50/50 exported declarations strictly within [propext, Classical.choice, Quot.sound]
+Forbidden Token Scan: 0 code hits (sorry/admit/axiom/native_decide/unsafe/implemented_by/extern/partial)
+K2 (leanchecker --verbose --from-export ml2bco_export.ndjson): EXIT 0, elapsed 225s, peak RSS 1345MB ("Lean default kernel accepts the solution")
+K3 (leanchecker-paranoid --verbose --from-export ml2bco_export.ndjson): EXIT 0, elapsed 265s, peak RSS 1505MB ("Lean default kernel accepts the solution")
+K4 (RAYON_NUM_THREADS=2 RUST_MIN_STACK=268435456 nanoda_bin verification_logs/nanoda_config.json): EXIT 0, elapsed 215s, peak RSS 904MB ("Checked 67866 declarations with no typechecker errors")

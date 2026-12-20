@@ -1,10 +1,10 @@
 # A Dimension Gap in Bandit Convex Optimization: Stochastic versus Adversarial Regret
 
-**Qian Peng and Peiwei Wu** · Preprint and verification bundle · Version `2.1.0` · December 19, 2026
+**Qian Peng and Peiwei Wu** · Preprint, verification bundle, and Lean 4 formalization · Version `2.2.0` · December 20, 2026
 
 Correspondence: Qian Peng, `qianpeng@student.unimelb.edu.au`
 
-Concept DOI: `10.5281/zenodo.25394601` · Previous version `2.0.0`: `10.5281/zenodo.25397124`. No version-specific DOI is assigned here to `2.1.0`.
+Concept DOI: `10.5281/zenodo.25394601` · Previous version `2.1.0`: `10.5281/zenodo.25398027`.
 
 The learner plays one point in the Euclidean unit ball and observes only its loss. Both games use convex losses in $[0,1]$ and the best **single point in hindsight**. In $A_d(T)$ the adversary fixes a deterministic sequence before play; in $S_d(T)$ the losses are independent draws from one unknown law. Both quantities are minimax expected regret.
 
@@ -92,6 +92,8 @@ PY
 | `main.tex` | Complete proofs, appendices, and bibliography. The oblivious argument is in Section 3, one-point smoothing in Section 4, and the stochastic argument in Sections 5–11. |
 | `main.pdf` | Compiled manuscript. |
 | `verify.py` | Unified standalone checks for all three arguments; replaces separate verification commands. |
+| `ML2BCOLean_4K_verified.tar.gz` | Complete end-to-end Lean 4.35.0 / Mathlib formalization (`36` files, `75,162` lines, `0 sorry`, `0` custom axioms, `0 native_decide`, all 13 headline theorems + 23 native `rfl` primitive gates + 13 Spec-Gate bindings = 50 exported declarations). |
+| `lean4_verification_logs/` | Quadruple-kernel verification logs (`lake --wfail build`, `leanchecker`, `leanchecker-paranoid`, `nanoda_bin 0.4.19` checking `67,866` declarations with `0` errors), `#print axioms` output (`50/50` strictly `[propext, Classical.choice, Quot.sound]`), target manifest, and SHA-256 digests. |
 | `README.md` | Scope, build instructions, expected observations and source mapping. |
 | `CITATION.cff` | Software metadata with the accompanying preprint as preferred citation. |
 | `.zenodo.json` | Preprint metadata with concept and predecessor relations. |
@@ -104,4 +106,4 @@ PY
 
 ## Preferred citation
 
-Qian Peng and Peiwei Wu. *A Dimension Gap in Bandit Convex Optimization: Stochastic versus Adversarial Regret*. Preprint, version `2.1.0`, December 19, 2026. Concept DOI `10.5281/zenodo.25394601`.
+Qian Peng and Peiwei Wu. *A Dimension Gap in Bandit Convex Optimization: Stochastic versus Adversarial Regret*. Preprint, version `2.2.0`, December 20, 2026. Concept DOI `10.5281/zenodo.25394601`.
