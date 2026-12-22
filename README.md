@@ -92,8 +92,8 @@ PY
 | `main.tex` | Complete proofs, appendices, and bibliography. The oblivious argument is in Section 3, one-point smoothing in Section 4, and the stochastic argument in Sections 5–11. |
 | `main.pdf` | Compiled manuscript. |
 | `verify.py` | Unified standalone checks for all three arguments; replaces separate verification commands. |
-| `ML2BCOLean_4K_verified.tar.gz` | Complete end-to-end Lean 4.35.0 / Mathlib formalization (`36` files, `75,162` lines, `0 sorry`, `0` custom axioms, `0 native_decide`, all 13 headline theorems + 23 native `rfl` primitive gates + 13 Spec-Gate bindings = 50 exported declarations). |
-| `lean4_verification_logs/` | Quadruple-kernel verification logs (`lake --wfail build`, `leanchecker`, `leanchecker-paranoid`, `nanoda_bin 0.4.19` checking `67,866` declarations with `0` errors), `#print axioms` output (`50/50` strictly `[propext, Classical.choice, Quot.sound]`), target manifest, and SHA-256 digests. |
+| `ML2BCOLean_4K_verified.tar.gz` | Lean 4.35.0 / Mathlib proofs of Theorems 1–4 and Corollary 5 (`36` files, `75,162` lines, `0 sorry`, `0` custom axioms, `0 native_decide`). |
+| `lean4_verification_logs/` | The 50 audited declarations comprise 13 headline results, 13 specification bindings, one additional definitional equality and 23 unfolding checks, and Nanoda accepted 67,866 declarations with zero typechecker errors and one axiom-printing diagnostic. The directory also contains the 50 axiom reports, the target list and SHA-256 digests. |
 | `README.md` | Scope, build instructions, expected observations and source mapping. |
 | `CITATION.cff` | Software metadata with the accompanying preprint as preferred citation. |
 | `.zenodo.json` | Preprint metadata with concept and predecessor relations. |
