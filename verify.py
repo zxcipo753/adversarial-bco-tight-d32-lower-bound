@@ -10,6 +10,9 @@ from itertools import product
 
 import numpy as np
 
+if not __debug__:
+    raise RuntimeError("Run without optimization so that assertions are enabled.")
+
 
 def dot(left, right):
     return math.fsum(first * second for first, second in zip(left, right))
@@ -265,7 +268,7 @@ def check_static(rng):
 
 
 def channel_kl(source, target):
-    """Directional KL from the integrated density formula in the paper's appendix."""
+    """Directional KL by integration of the channel density in Lemma 6."""
     with localcontext() as context:
         context.prec = 75
         src, dst = Decimal(str(source)), Decimal(str(target))
@@ -670,7 +673,7 @@ def gaussian_grid(nodes, weights, breaks):
 
 
 def virtual_step_checks():
-    """Compare Appendix A's hinge formulas with raw and frozen-normalizer quadrature."""
+    """Compare hinge formulas with raw and frozen-normalizer quadrature."""
     nodes, weights = np.polynomial.legendre.leggauss(64)
     gates = set()
     for gap, root in product((1, .01, 1e-4), (1, 2.4, 6, 8)):

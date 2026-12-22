@@ -1,9 +1,10 @@
 {
-  "title": "A Dimension Gap in Bandit Convex Optimization: Stochastic versus Adversarial Regret",
+  "title": "A Dimension Gap in Bandit Convex Optimization: Oblivious Losses with a Common Minimizer",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "version": "2.2.0",
-  "publication_date": "2026-12-20",
+  "version": "2.3.0",
+  "publication_date": "2026-12-22",
+  "publisher": "Zenodo",
   "language": "eng",
   "creators": [
     {
@@ -17,7 +18,7 @@
       "affiliations": []
     }
   ],
-  "description": "We compare expected static regret for one-point convex bandits on the Euclidean unit ball under deterministic oblivious schedules and independent draws from a single law. For fixed 0 < eta <= 1, d >= max{4096, 256/eta} and T >= ceil(d^(4+eta)), an oblivious law forces regret at least (10^-4/192) sqrt(eta) d^(3/2) sqrt(T), even for 1/8-Lipschitz losses with a common minimizer. Geometric weights yield an improved lower bound at T = d^4, and a vanishing-density kernel gives the exact order d^(11/4) at T = d^3. For i.i.d. convex losses in [0,1] we prove a d^(17/12) sqrt(T) upper bound up to logarithms against the realized comparator without assuming Lipschitz continuity. The stochastic-to-adversarial ratio tends to zero on polynomial horizons T >= d^(11/3+epsilon) for each fixed epsilon > 0.\n\nLean 4 verification: All five main results of the manuscript (Theorems 1–4 and Corollary 5, exported as 13 headline theorems together with 13 kernel-convertible specification bindings, 1 definitional equality gate, and 23 native rfl primitive unfolding gates; 50 exported declarations in total across 36 files and 75,162 lines in ML2BCOLean_4K_verified.tar.gz) are formalized end-to-end in Lean 4.35.0 (Mathlib commit 56a00585) with 0 sorry, 0 custom axioms, and 0 native_decide, depending strictly on the standard axioms [propext, Classical.choice, Quot.sound]. The unified 50-declaration export passed independent quadruple-kernel verification: lake --wfail build (3,349 jobs, 0 errors, 0 warnings), leanchecker --verbose --from-export, leanchecker-paranoid --verbose --from-export, and nanoda_bin 0.4.19 (67,866 declarations, 0 typechecker errors, unpermitted_axiom_hard_error=true). For the existential policy witness in Theorem 4, the Lean large-gap branch (G > d^(-1/6)) uses a Gaussian-perturbation online-gradient stage attaining the same one-stage guarantee and exact overall rate (s = 216); the illustrative remarks and numerical checks in Appendices A–B are outside the Lean formalization scope.",
+  "description": "We study expected static regret for one-point bandit convex optimization on the Euclidean unit ball (and general convex bodies K with B <= K <= H B) under convex [0,1]-valued losses fixed in advance versus independent draws from a single law. For oblivious losses, we prove in Theorems A and B that minimax expected static regret has exact order min{T, sqrt(d) T^(3/4)} throughout the expanded horizon range up to T_c = d^4 / log^(2/3)(2d) (improving the earlier d^4 / log^2 d matching window). At T = d^4 our lower bound reaches order d^(7/2) (log log d)^(1/3) / (log d)^(1/6), and at T = ceil(d^(4+eta)) for fixed eta > 0 it exceeds d^(3/2) sqrt(T) by a growing factor of order sqrt(eta) (log d)^(1/3) / (log log d)^(1/6), proving that O(d^(3/2) sqrt(T)) cannot hold across all polynomial horizons. These bounds hold simultaneously in probability under a single oblivious law on 1/(8H)-Lipschitz losses sharing a common unique minimizer, via sequential direction tests on a hidden linear graph coupled with an observable stopping rule. On the upper side, a finite-cloud Gaussian integration formula gives A_d(T) = O(min{T, sqrt(d) T^(3/4), d^(3/2) sqrt(T) (1 + log_+(T/d^4))}). Together with the explicit-constant elementary bounds (Theorems 1-3) and a self-contained O_tilde(d^(17/12) sqrt(T)) bounded stochastic upper bound against the realized comparator (Theorem 4), this yields a polynomial stochastic-to-adversarial separation at every fixed horizon power above 11/3 (Corollary 5).\n\nLean 4 verification: Theorems 1-4 and Corollary 5 (exported as 13 headline theorems together with 13 kernel-convertible specification bindings, 1 definitional equality gate, and 23 native rfl primitive unfolding gates; 50 exported declarations in total across 36 files and 75,162 lines in ML2BCOLean_4K_verified.tar.gz) are formalized end-to-end in Lean 4.35.0 (Mathlib commit 56a00585) with 0 sorry, 0 custom axioms, and 0 native_decide, depending strictly on the standard axioms [propext, Classical.choice, Quot.sound]. The unified 50-declaration export passed independent quadruple-kernel verification: lake --wfail build (3,349 jobs, 0 errors, 0 warnings), leanchecker --verbose --from-export, leanchecker-paranoid --verbose --from-export, and nanoda_bin 0.4.19 (67,866 declarations, 0 typechecker errors, unpermitted_axiom_hard_error=true). For the existential policy witness in Theorem 4, the Lean large-gap branch uses Gaussian-perturbation descent with the radial extension attaining the same one-stage guarantee and exact overall rate (s = 216). The newly added Theorems A and B, the unique-minimum refinement, and the optimized constant in Section 4.1 are proved analytically in the manuscript and are outside the Lean 4 formalization package.",
   "keywords": [
     "bandit convex optimization",
     "minimax regret",
@@ -33,12 +34,12 @@
       "relation": "isVersionOf"
     },
     {
-      "identifier": "10.5281/zenodo.25398027",
+      "identifier": "10.5281/zenodo.25438423",
       "scheme": "doi",
       "relation": "isNewVersionOf"
     },
     {
-      "identifier": "https://github.com/zxcipo753/adversarial-bco-tight-d32-lower-bound/releases/tag/v2.2.0",
+      "identifier": "https://github.com/zxcipo753/adversarial-bco-tight-d32-lower-bound/releases/tag/v2.3.0",
       "scheme": "url",
       "relation": "isSupplementedBy",
       "resource_type": "software"
