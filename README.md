@@ -1,6 +1,6 @@
 # A Dimension Gap in Bandit Convex Optimization: Oblivious Losses with a Common Minimizer
 
-**Qian Peng and Peiwei Wu** · Preprint and verification bundle · v2.3.1 · 2026-12-30  
+**Qian Peng and Peiwei Wu** · Preprint and verification bundle · v2.3.2 · 2026-12-30  
 Corresponding author Qian Peng · [qianpeng@student.unimelb.edu.au](mailto:qianpeng@student.unimelb.edu.au)  
 [Concept DOI](https://doi.org/10.5281/zenodo.25394601) · [Previous release, v2.3.0](https://doi.org/10.5281/zenodo.25535715)
 
@@ -57,7 +57,7 @@ The last two scripts need only the standard library. Finite tests leave the univ
 
 ## Lean 4 scope
 
-The 36 Lean files in `formal/` match the sources in `ML2BCOLean_4K_verified.tar.gz`. The archive uses Lean 4.35.0 and Mathlib revision `56a00585`. From `formal/`, with the Lean toolchain manager and Git installed, run
+The 36 Lean files in `formal/` match the sources in `ML2BCOLean-v232-lean4.tar.gz`. The archive uses Lean 4.35.0 and Mathlib revision `56a00585`. From `formal/`, with the Lean toolchain manager and Git installed, run
 
 ```sh
 lake exe cache get
@@ -83,14 +83,16 @@ The sources retain earlier section references. Old Section 3 corresponds to Appe
 
 ## Release history
 
-**2026-12-30 · v2.3.0 → v2.3.1.** The separation now opens Section 1. Its proof compares the unrestricted stochastic class with the restricted oblivious class and handles ceiling rounding explicitly. Theorems A and B move to Section 2. Section 3 condenses the historical comparisons. The open transition moves from Section 7 to the end of Section 5.5, beside the two budgets that explain it. The later stochastic exponent appears only after the unconditional proofs. Appendix E spells out the distance estimate for $B_*=10^{18}$. All original result numbers and numbered equations are unchanged. `verify.py` now checks the new arithmetic. The Lean sources and archive are unchanged.
+**2026-12-30 · v2.3.0 → v2.3.2.** The separation now opens Section 1. Its proof compares the unrestricted stochastic class with the restricted oblivious class and handles ceiling rounding explicitly. Theorems A and B move to Section 2. Section 3 condenses the historical comparisons. The open transition moves from Section 7 to the end of Section 5.5, beside the two budgets that explain it. The later stochastic exponent appears only after the unconditional proofs. Appendix E spells out the distance estimate for $B_*=10^{18}$. All original result numbers and numbered equations are unchanged. `verify.py` now checks the new arithmetic. The Lean sources and archive are unchanged.
 
 The [first release](https://doi.org/10.5281/zenodo.25394602) was v1.0.0 on 2026-12-19. The v2.3.0 metadata is dated 2026-12-22. The manuscript retains its single date of 23 December 2026.
 
 ## Preferred citation
 
-Qian Peng and Peiwei Wu. *A Dimension Gap in Bandit Convex Optimization: Oblivious Losses with a Common Minimizer*. Preprint, v2.3.1, 2026-12-30. [Concept DOI 10.5281/zenodo.25394601](https://doi.org/10.5281/zenodo.25394601). See `CITATION.cff` and `.zenodo.json` for release metadata.
+Qian Peng and Peiwei Wu. *A Dimension Gap in Bandit Convex Optimization: Oblivious Losses with a Common Minimizer*. Preprint, v2.3.2, 2026-12-30. [Concept DOI 10.5281/zenodo.25394601](https://doi.org/10.5281/zenodo.25394601). See `CITATION.cff` and `.zenodo.json` for release metadata.
 
 ## Author contributions and use of AI
 
 Qian Peng and Peiwei Wu conceived the research program, shaped the mathematical framework and proof strategy, reviewed and revised the manuscript and the Lean 4 formalization scope, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, Lean 4 formalization, verification scripting, and manuscript drafting.
+
+- **v2.3.2 (2026-12-30)**: Repacked the identical 36-file Lean 4 formalization archive as `ML2BCOLean-v232-lean4.tar.gz` (reproducible USTAR `uid=gid=0`, zero extended attributes, zero content changes to the Lean sources or manuscript).
