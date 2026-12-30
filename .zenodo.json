@@ -2,8 +2,6 @@
   "title": "A Dimension Gap in Bandit Convex Optimization: Oblivious Losses with a Common Minimizer",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "version": "2.3.2",
-  "publication_date": "2026-12-30",
   "publisher": "Zenodo",
   "language": "eng",
   "creators": [
@@ -18,7 +16,7 @@
       "affiliations": []
     }
   ],
-  "description": "We compare expected static regret for convex losses in [0,1] on the Euclidean unit ball when the learner observes one exact value per round. For independent draws from one law we prove an upper bound of O_tilde(d^(17/12) sqrt(T)) against the infimum of the realized total loss, without assuming Lipschitz continuity. An elementary lower bound for sequences fixed before play gives a polynomial separation at T = ceil(d^p) for every fixed p > 11/3, even when the oblivious losses are 1/8-Lipschitz and share a minimizer. Both bounds are proved in the paper.\n\nSequential direction tests on a hidden linear graph give oblivious minimax regret of order min{T, sqrt(d) T^(3/4)} through T = d^4 / log^(2/3)(2d). At T = d^4 the lower bound has order d^(7/2) (log log d)^(1/3) / (log d)^(1/6). At T = ceil(d^(4+eta)) for fixed eta > 0 it exceeds d^(3/2) sqrt(T) by a factor of order sqrt(eta) (log d)^(1/3) / (log log d)^(1/6). For a convex body containing the unit ball and contained in the ball of radius H, with H >= 1 and T/H^2 >= d^3, one oblivious law gives lower-tail bounds for every policy in sufficiently large dimension. Its 1/(8H)-Lipschitz losses share a unique minimizer on each sequence. Gaussian integration over a finite cloud gives an upper bound on the ball of order d^(3/2) sqrt(T) (1 + max{0, log(T/d^4)}).\n\nThe Lean 4 archive covers Theorems 1-4 and Corollary 5.",
+  "description": "On the Euclidean unit ball a learner observes only the value of each convex loss at its play. For losses in [0,1] drawn independently from one law, expected regret relative to the infimum of the realized total loss is at most O_tilde(d^(17/12) sqrt(T)), without assuming Lipschitz continuity. An elementary lower bound for sequences fixed before play gives a polynomial separation at T = ceil(d^p) for every fixed p > 11/3, even for 1/8-Lipschitz oblivious losses with a unique common minimizer.\n\nFor each positive integer dimension and horizon, one law on such sequences gives a lower bound simultaneously for all policies. On a convex body K with B ⊆ K ⊆ H B, where B is the unit ball and H >= 1, the losses are 1/(8H)-Lipschitz. The probability of regret below c lambda H R_d(T/H^2) is at most C lambda for 1/d <= lambda <= 1, with R_d defined in Section 2. At a fixed positive fraction of this scale the success probability is bounded away from zero in every dimension. Nested intervals give a lower bound of order sqrt(T log(2T)) in dimension one, even with a unique common minimizer.\n\nOn the ball, oblivious minimax regret has order min{T, sqrt(d) T^(3/4)} through d^4 / log^(2/3)(2d). At d^4 the lower bound has order d^(7/2) (log log d)^(1/3) / (log d)^(1/6). At ceil(d^(4+eta)) for fixed eta > 0 it exceeds d^(3/2) sqrt(T) by a factor of order sqrt(eta) (log d)^(1/3) / (log log d)^(1/6). Gaussian integration over a finite set gives an upper bound of order d^(3/2) sqrt(T) (1 + max{0, log(T/d^4)}).\n\nThe Lean 4 archive covers Theorems 1-4 and Corollary 5. Theorems A and B are proved analytically.",
   "keywords": [
     "bandit convex optimization",
     "minimax regret",
@@ -34,16 +32,18 @@
       "relation": "isVersionOf"
     },
     {
-      "identifier": "10.5281/zenodo.25535715",
+      "identifier": "10.5281/zenodo.25788555",
       "scheme": "doi",
       "relation": "isNewVersionOf"
     },
     {
-      "identifier": "https://github.com/zxcipo753/adversarial-bco-tight-d32-lower-bound/releases/tag/v2.3.1",
+      "identifier": "https://github.com/zxcipo753/adversarial-bco-tight-d32-lower-bound",
       "scheme": "url",
       "relation": "isSupplementedBy",
       "resource_type": "software"
     }
   ],
-  "notes": "Corresponding author: Qian Peng (qianpeng@student.unimelb.edu.au). Concept DOI: 10.5281/zenodo.25394601."
+  "notes": "Corresponding author: Qian Peng (qianpeng@student.unimelb.edu.au). Concept DOI: 10.5281/zenodo.25394601.",
+  "version": "2.3.3",
+  "publication_date": "2026-12-23"
 }

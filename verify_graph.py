@@ -4,6 +4,7 @@ from fractions import Fraction
 import collections
 import math
 import random
+from itertools import product
 
 
 def require(ok, msg):
@@ -247,6 +248,11 @@ def matrices(rng, count):
     hi, _ = invlog(H)
     require(1.-sum(hi[l][l] for l in range(p))/p <=
             2.*(j/p-math.log(2.))+1.e-8, "joint posterior entropy")
+    # The query direction can itself depend on the two information matrices.
+    for v in (x, unit(mat(iJ, x)), unit(mat(hi, x))):
+        projected = p-1-sum(hi[l][l] for l in range(p))+quad(hi, v)
+        require(projected <= 2.*(j-(p-1)*math.log(2.))+1.e-7,
+                "projected posterior trace")
     prob = rng.uniform(.1, .9)
     incb, inch = 10.**rng.uniform(-3., 3.), 10.**rng.uniform(-3., 3.)
     meanb = meanj = 0.
@@ -361,6 +367,66 @@ def stopped_tree():
             require(miss <= reads/M, "read fraction")
 
 
+def short_prefix():
+    """Check the prefix budget and the two uniform thresholds of Section 5.6."""
+    for k in (2**12, 2**17, 2**24):
+        for d in (2*k, 2*k+1):
+            for H in (1, 3, d**3):
+                for T in (1, k, k+1, 2*k, H**2*k**2, H**2*d**3):
+                    t = Fraction(T, H**2)
+                    tau4 = min(Fraction(1, 256**4), k*k/t)
+                    for lam in (Fraction(1, d), Fraction(1, 7), Fraction(1)):
+                        r = min(T, math.ceil(lam*T)+k)
+                        require(lam*T <= r <= T, "prefix length")
+                        charge = Fraction(r, H**2*k**3)*(1+k*tau4)
+                        require(charge <= 12*(lam+Fraction(1, k)), "prefix cost")
+                        q = lam/8 if r == T else Fraction(1, 8)
+                        require(r == T or r >= k, "short prefix concentration")
+                        require(r*q*(1-q)/32 >= lam*T/320,
+                                "intersection of the two good sets")
+
+
+def interval_tests():
+    """Rational checks for the nested signs and for interval sublevel sets."""
+    def field(sign, u):
+        return max(0, Fraction(1, 4)-sign*u, 2*(abs(u)-1))
+
+    for signs in product((-1, 1), repeat=9):
+        centers = [Fraction(0)]
+        for j, sign in enumerate(signs):
+            centers.append(centers[-1]+Fraction(sign, 2*4**j))
+        for j, sign in enumerate(signs):
+            u = (centers[-1]-centers[j])*4**j
+            require(Fraction(1, 3) <= sign*u <= Fraction(2, 3), "nested center")
+            require(field(sign, u) == 0, "shared minimum")
+    for u in [Fraction(i, 4) for i in range(-16, 17)]:
+        gap = abs(field(1, u)-field(-1, u))
+        require(gap <= Fraction(9, 2), "interval gap")
+        if abs(u) >= Fraction(9, 4):
+            require(gap == 0, "outer interval wall")
+    for H in (1, 3, 2**20):
+        for j in (0, 1, 2, 8, 30):
+            for step in (-1, 0, 1):
+                T = max(1, H**2*256**j+step)
+                t = Fraction(T, H**2)
+                N = 1
+                while 256**N <= t:
+                    N += 1
+                n = T//N
+                g2 = min(1, N/t)
+                require(2*N*n >= T and n*g2 <= H**2, "interval energy")
+                require(g2*16**(N-1) <= 1, "interval slope")
+    # Entry and exit orders include empty and repeated intervals.
+    intervals = [(1, 3), (0, 4), (0, 1), (2, 2), (1, 3), (3, 4), None]
+    for signs in product((-1, 1), repeat=len(intervals)):
+        for x in range(5):
+            terms = [(s, i) for s, i in zip(signs, intervals) if i]
+            entered = sum(s for s, i in terms if i[0] <= x)
+            exited = sum(s for s, i in terms if i[1] < x)
+            active = sum(s for s, i in terms if i[0] <= x <= i[1])
+            require(entered-exited == active, "interval scan")
+
+
 def inverse_coupling(rng):
     def inv(t, z):
         return 2*z/(1+t+math.sqrt((1+t)**2-4*t*z))
@@ -383,6 +449,8 @@ def main():
             test(rng, counts)
     require(counts["affine_repairs"] and counts["binding_cuts"], "inactive cases only")
     stopped_tree()
+    short_prefix()
+    interval_tests()
     inverse_coupling(rng)
     print("Graph geometry, likelihood and posterior checks passed.")
     print("Predictable stopping and inverse-channel checks passed.")

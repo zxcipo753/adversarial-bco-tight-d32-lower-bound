@@ -43,23 +43,29 @@
 \maketitle
 
 \begin{abstract}
-A learner observes one value per round of a convex loss in $[0,1]$ on
-the Euclidean unit ball. For i.i.d.\ losses we bound expected regret
-against the best fixed action in hindsight by
-$\widetilde O(d^{17/12}\sqrt T)$ without a Lipschitz assumption.
-For losses fixed in advance we prove an elementary lower bound.
-Together these self-contained estimates give a polynomial separation
-at $T=\lceil d^p\rceil$ for every fixed $p>11/3$, even if the
-oblivious losses are $1/8$-Lipschitz and share a minimizer.
+For one-point bandit convex optimization on the Euclidean unit ball,
+the ratio of i.i.d.\ to oblivious minimax expected static regret is
+$\widetilde O_p(d^{-\min\{(p-11/3)/4,\,1/12\}})$ at
+$T=\lceil d^p\rceil$ for every fixed $p>11/3$.
+Each round the learner observes only the value of the convex
+loss at its play. Losses take values in $[0,1]$.
+We prove the i.i.d.\ upper bound $\widetilde O(d^{17/12}\sqrt T)$
+against the best fixed action in hindsight without a Lipschitz
+assumption. The separation persists when the losses fixed in advance
+are $1/8$-Lipschitz and share a unique minimizer.
 
-Sequential direction tests on a hidden linear graph, stopped using
-observed losses, give finer oblivious bounds even for $1/8$-Lipschitz
-losses with a common unique minimizer. Minimax expected regret has order
-$\min\{T,\sqrt d\,T^{3/4}\}$ through $d^4/\log^{2/3}(2d)$.
-At $T=d^4$ the lower bound is of order
-$d^{7/2}(\log\log d)^{1/3}/(\log d)^{1/6}$, and at $T=\lceil d^{4+\eta}\rceil$
-for fixed $\eta>0$ it exceeds $d^{3/2}\sqrt T$ by a factor of order
-$\sqrt\eta\,(\log d)^{1/3}/(\log\log d)^{1/6}$.
+For each dimension and horizon, one distribution on such sequences
+forces the following lower bounds with constant probability against
+every policy. We test successive directions on a hidden linear graph,
+bounding alignment in early queries and stopping longer tests on
+observed losses. Oblivious minimax expected regret has order
+$\min\{T,\sqrt d\,T^{3/4}\}$ through
+$d^4/\log^{2/3}(2d)$. At $T=d^4$ we obtain a lower bound of order
+$d^{7/2}(\log\log d)^{1/3}/(\log d)^{1/6}$. At $T=\lceil d^{4+\eta}\rceil$
+for fixed $\eta>0$ the lower bound exceeds $d^{3/2}\sqrt T$ by a
+factor of order $\sqrt\eta\,(\log d)^{1/3}/(\log\log d)^{1/6}$.
+In one dimension, nested intervals give a lower bound of order
+$\sqrt{T\log(2T)}$ even with a unique common minimizer.
 \end{abstract}
 
 \section{The dimension gap}\label{sec:intro}
@@ -102,7 +108,9 @@ gives, for every fixed $p>11/3$ and $T=\lceil d^p\rceil$,
 \]
 Corollary~\ref{cor:gap} gives uniform bounds on polynomial windows.
 The proof is independent of the hidden graph and of all external
-bandit bounds.
+bandit bounds. A small quadratic perturbation of the observation
+channel also gives this separation with a unique common minimizer
+(Section~\ref{sec:onegraph}).
 
 \subsection{Explicit bounds for oblivious losses}\label{sec:explicit}
 
@@ -165,8 +173,10 @@ For a fixed measurable convex $f:B\to[0,1]$ the responses satisfy
 The pre-observation $\sigma$-fields $\mathcal G_t$ increase with $t$.
 Each contains the public history, private state and all coins
 drawn through the choice of $Y_t$, including the current query-generation
-coins. After observing $Z_t$, the learner draws each new coin independently
-of the entire preceding history, including $Z_t$. Only the i.i.d. field
+coins. After observing $Z_t$, the learner draws its post-observation
+coins independently of $\mathcal G_t\vee\sigma(Z_t)$. The next query
+coins are independent of this information and the post-observation
+coins jointly. Only the i.i.d.\ field
 model in~\eqref{eq:model} is used for the realized comparator.
 \end{theorem}
 
@@ -228,8 +238,9 @@ The Lean~4 archive covers Theorems~\ref{thm:main}--\ref{thm:stoch} and
 Corollary~\ref{cor:gap} as stated. Its scalar proof uses log exponent
 $216$ and Gaussian descent for large gaps in place of the compact
 kernel of Section~\ref{sec:short}. The opening ratio follows by division.
-Theorems~\ref{thm:frontier} and~\ref{thm:prob}, uniqueness and the
-optimized constant in Section~\ref{sec:short} lie outside the archive.
+Theorems~\ref{thm:frontier} and~\ref{thm:prob}, uniqueness, the
+optimized constant in Section~\ref{sec:short} and the comparisons
+after Appendix~\ref{sec:realized} lie outside the archive.
 
 \section{Regret across horizons}\label{sec:horizons}
 
@@ -246,7 +257,7 @@ For a real horizon parameter $t>0$ set $x=\log_+(t/T_c)$ and define
 The two expressions coincide at $T_c$ for large $d$.
 
 \begin{headline}[Expected regret on the ball]\label{thm:frontier}
-For sufficiently large $d$ and all integer $T\ge1$,
+For all integers $d,T\ge1$,
 \[
 \begin{split}
  \mathcal R_d(T)&\lesssim A_d^{\rm c}(T)\le A_d(T),\\
@@ -277,7 +288,8 @@ $T=\lceil d^{4+\eta}\rceil$
 \end{tabular}
 \end{center}
 \noindent
-Entries omit absolute factors, with fixed $\eta>0$ in the last row.
+The table is asymptotic in $d$ and omits absolute factors, with
+fixed $\eta>0$ in the last row.
 In particular, a constant times $d^{3/2}\sqrt T$ cannot be an upper
 bound on the entire polynomial range. The ratio of our bounds at
 $d^4$ is of order $L_d^{1/6}/\ell_d^{1/3}$. We do not know whether
@@ -285,15 +297,19 @@ the ratio $A_d(d^4)/d^{7/2}$ tends to zero.
 
 \begin{headline}[One distribution for all learners]\label{thm:prob}
 Let $\mathcal K$ be a convex body with $B\subseteq\mathcal K\subseteq H B$,
-$H\ge1$, and $t=T/H^2\ge d^3$. For sufficiently large $d$ there is
-one law on oblivious sequences of convex $[0,1]$-valued losses on
+$H\ge1$. For every integer $T\ge1$ put $t=T/H^2$.
+In every dimension $d\ge1$ there is one law on oblivious sequences of convex $[0,1]$-valued losses on
 $\mathcal K$, each $1/(8H)$-Lipschitz and all with the same unique
 minimizer on each sequence, such that every policy and every $1/d\le\lambda\le1$ satisfy
 \[
  \PP\{R_T<c\lambda H\mathcal R_d(t)\}\le C\lambda .
 \]
-For a fixed $\lambda=\lambda_0>0$ this probability is also at most
-$C\exp(-c'(1+\log_+(t/T_c)/\ell_d))$. All constants are absolute.
+For some $\lambda_0\in(0,1)$, in every dimension,
+\[
+ \PP\{R_T<c\lambda_0 H\mathcal R_d(t)\}
+ \le \exp\big(-c'(1+\log_+(t/T_c)/\ell_d)\big).
+\]
+All constants are absolute.
 \end{headline}
 
 Here~\eqref{eq:model} uses $\mathcal K$ in place of $B$, with the
@@ -301,14 +317,19 @@ Lipschitz constant in these coordinates. Probability includes the
 sequence and seed. For each policy and threshold, averaging gives a
 deterministic sequence attaining at least the stated success probability.
 A single deterministic sequence cannot defeat every policy since one
-could always play its minimizer. At long horizons $H\sqrt{T/H^2}=\sqrt T$,
-though $H$ still affects the logarithms and the range of applicability.
+could always play its minimizer. For bounded $d$ the linear probability
+bound may be vacuous. The fixed-threshold estimate gives positive
+success probability in every dimension.
+At long horizons $H\sqrt{T/H^2}=\sqrt T$,
+though $H$ still affects the logarithms and the location of the transition.
 
 \paragraph{How the bounds fit together.}
-Section~\ref{sec:graph} proves Theorem~\ref{thm:prob}. At $H=1$ it
-gives the oblivious lower bound of Theorem~\ref{thm:frontier} for
-$T\ge d^3$. Below $d^3$ use the stochastic lower bound of
-Section~\ref{sec:onegraph} and $S_d^{\rm c}\le A_d^{\rm c}$.
+At $H=1$, Theorem~\ref{thm:prob} gives the oblivious lower bound
+of Theorem~\ref{thm:frontier} at every horizon.
+In large dimension Section~\ref{sec:change} treats $t\ge d^3$.
+Section~\ref{sec:onegraph} handles smaller $t$ and gives the stochastic
+lower bound by using a single direction throughout. Nested intervals
+in Section~\ref{sec:interval} cover the remaining dimensions.
 For the upper bounds combine Theorems~\ref{thm:short} and~\ref{thm:stoch}
 with Section~\ref{sec:long} and $S_d\le A_d$.
 
@@ -338,7 +359,10 @@ on the ball reduce, up to constants, to
 Balancing gives $\tau^3\asymp a/d$, hence $T_c$ for $b\asymp\tau$
 at the above $a$. For longer runs we halve the width in phases and
 use fresh graphs at smaller radii, keeping a single final comparator.
-Stopping on observed excess gives the probability bound.
+Stopping on observed excess gives the probability bound for $t\ge d^3$.
+At shorter horizons the fluctuations of the baseline can swamp the
+stopping threshold. We instead bound the chance that the first few
+queries align with the hidden direction.
 
 For the upper bound, charging entropy on a fine net would cost $\log T$
 even near $d^4$. Lemma~\ref{lem:weights} integrates over a finite cloud
@@ -372,7 +396,11 @@ centers and need not minimize each loss. Composition with
 $y\mapsto(1+y_1)/2$ rules out a uniform
 $O(d^{3/2}\sqrt T)$ bound at fixed $d$ in the full class. Here the
 factor diverges at polynomial horizons with a common minimizer.
-Their successive location refinements also relate to Section~\ref{sec:cells}.
+In Section~\ref{sec:interval} we keep their nested intervals and
+replace each quadratic test by a piecewise linear loss with a flat
+minimum. The last center is then optimal at every scale. After
+Appendix~\ref{sec:realized} we combine this construction with their
+upper bounds to compare the two games on an interval.
 
 \paragraph{Lower bounds.}
 The dent near a minimizer in~\cite[Lemma~10, Theorems~11--12]{BLS}
@@ -561,7 +589,8 @@ We prove the lower bounds of Theorems~\ref{thm:frontier} and~\ref{thm:prob}.
 In the auxiliary experiment the matrix score persists across blocks
 while the direction score starts afresh. Lemma~\ref{lem:stopping}
 combines their bounds. Section~\ref{sec:change} transfers its observable
-event to losses with a common minimum.
+event to losses with a common minimum. Section~\ref{sec:onegraph}
+uses the same posterior before stopping to treat short horizons.
 
 \subsection{One stage and its auxiliary experiment}\label{sec:aux}
 Write $k=\lfloor d/2\rfloor$. Use the first $2k$ coordinates, in two
@@ -1030,7 +1059,9 @@ In the short schedule $bT=s_0 H\sqrt k\,t^{3/4}$. In the long one
 \]
 Replacing $t_*$ by $T_c$ changes the comparison only by absolute factors because
 their ratio is bounded above and below, and the two expressions agree
-up to constants in the overlap. This proves Theorem~\ref{thm:prob}.
+up to constants in the overlap. This proves Theorem~\ref{thm:prob}
+for $t\ge d^3$ in sufficiently large dimension, with an absolute
+prefactor in the exponential bound.
 For any policy the supremum over deterministic sequences dominates
 the average under this law. Taking $\lambda$ small and fixed in
 \eqref{eq:tailstage} gives the asserted expectation lower bound.
@@ -1049,44 +1080,179 @@ Can every policy on the unit ball be forced to incur expected regret
 of order $d^{7/2}$ already at $T=d^4$?
 
 \subsection{One block and independent fields}\label{sec:onegraph}
-One block recovers the bounded stochastic rate of~\cite[Corollary~2]{Smooth}.
-Use $H=R=1$, $m=P=1$, $n=T$, $a=1/8$, $Q=16$, and set
+Use one stage at the origin with $R=1$, $m=P=1$, $n=T$,
+$a=1/8$, $Q=16$ and $t=T/H^2$. Put
 \[
- \tau=\min\{1/256,\max(\sqrt k\,T^{-1/4},k^{-1/3})\},\qquad
- b=s_0\min\{\tau,k/(\tau\sqrt T)\}.
+ \tau=\min\{1/256,\max(\sqrt k\,t^{-1/4},k^{-1/3})\},\qquad
+ b=\frac{s_0}{H}\min\{\tau,k/(\tau\sqrt t)\}.
 \]
-For sufficiently large $k$, $T b^2\tau^2\le s_0^2 k^2$ and
-$T b^2 Q/\tau\le16s_0^2 k^2/\tau^3\le16s_0^2 k^3$.
-The large $Q$ is harmless since $|y|\le1$, $J_1 y=y$,
-$e(v)=0$ and the joint and radial walls are inactive. The auxiliary and actual fields
-agree for the entire run when $|g_1|\in[1/2,2]$, under a coupling with
-common uniforms. For $T\ge d^2$, $b\sqrt T\gtrsim k$ and the fixed-threshold
-argument gives expected regret $\gtrsim bT$. Conditional on the matrix
-and direction (including its length), the actual draws are i.i.d.\ with
-a common minimum. The supremum over such laws dominates their average.
-This step uses a mixture for the proof only.
+Here $J_1y=y$, $e(v)=0$ and $|v|<Q/2$. Thus both support functions
+in~\eqref{eq:realgraph} equal the corresponding norms everywhere.
+On $1/2\le |g_1|\le2$ the two experiments agree for the entire run
+under common uniforms. Indeed the clip is inactive inside the gate,
+and outside it the joint wall dominates the affine term. The exceptional
+probability is $O(e^{-c k})$ independently of $T$. We have
+\[
+ bT\asymp H\min\{t,\sqrt d\,t^{3/4},d^{4/3}\sqrt t\}.
+\]
 
-For $T\le d^2$ or bounded $d$, the one-sign construction at the end of
-Section~\ref{sec:weights} gives the required order. Consequently, even
-in the restricted stochastic class,
+\paragraph{Short horizons.}
+Suppose $t\le d^3$. Then $\tau=\min\{1/256,\sqrt k\,t^{-1/4}\}$
+for large $k$, and $b=s_0\tau/H$. To prove Theorem~\ref{thm:prob}
+we need typical loss on only a fraction of the rounds. Work in the
+auxiliary experiment without stopping, with $\rho=1$.
+For any unit vector $v_j$ chosen from the history before read $j$,
+\[
+ \EE\big[(g_1^\top v_j)^2\big]
+ \le \frac{1+2\log 2+2\EE\Phi_j}{k}
+ \lesssim \frac1k+\frac{j}{H^2 k^3}+\frac{j\tau^4}{H^2 k^2},
+\]
+where $\Phi_j$ is the potential of Section~\ref{sec:direction}
+just before this read. To see the first inequality, put
+$P'=\operatorname{Id}-v_jv_j^\top$. The conditional covariance bound there yields
+$k\EE|P'g_1|^2\ge\EE\operatorname{tr}(P'H_g^{-1})$.
+Apply $1-1/x\le2\log((1+x)/2)$ in an eigenbasis of $H_g$.
+The diagonal weights of $P'$ lie in $[0,1]$ and sum to $k-1$.
+Omitting total weight one costs at most $2\log 2$, so
+\[
+ \operatorname{tr}\big(P'(\operatorname{Id}-H_g^{-1})\big)
+ \le 2\log\det((\operatorname{Id}+H_g)/2)+2\log 2\le2\Phi_j+2\log 2 .
+\]
+Now use $\EE|g_1|^2=1$. For the second inequality use the first
+bound in~\eqref{eq:mapdrift} with $I\xi\le4Q^2$ and $s=s_0/H$.
+The direction contribution per read is $O(b^2\tau^2/k)$,
+and the initial expected potential is exponentially small.
+
+Take $r=\min\{T,\lceil\lambda T\rceil+k\}$. For $j\le r$ the
+last two terms in the moment bound are $O(\lambda+1/k)$ since
+$t\le d^3$ and $t\tau^4\le k^2$. Inside the gate choose $v_j$
+along $u$ (arbitrarily at zero). If $F_1^0(y_j)<\tau/8$ then
+the gate is open and $g_1^\top u>a/8$, with $|u|\le2Q$.
+Thus each such event has probability $O(\lambda)$ for
+$\lambda\ge1/d$. By Markov's inequality, except with probability
+$O(\lambda)$ at most $r/4$ of the first $r$ fields are this small.
+
+If $r<T$, at least half the first $r$ uniforms lie in $[1/8,7/8]$
+except with probability $e^{-\Omega(k)}$, by bounded concentration.
+If $r=T$, at least half lie in $[\lambda/8,1-\lambda/8]$ except
+with probability $O(\lambda)$ by Markov's inequality on the number
+outside. On the intersection with the field event and the coupling
+event, at least $r/4$ rounds meet both requirements. Summing
+$sF_1(y_j)U_j(1-U_j)$ on these rounds gives regret at least
+$c\lambda bT$ in either case. The prefix depends on $\lambda$ only
+in the analysis. Here $t<T_c$, so a fixed positive success probability
+suffices for the exponential assertion.
+
+\paragraph{Independent fields.}
+For $t\ge d^3$, the one-block choice satisfies
+$T b^2\tau^2\le s_0^2 k^2$ and
+$T b^2 Q/\tau\le16s_0^2 k^2/\tau^3\le16s_0^2 k^3$.
+Also $b\sqrt T\gtrsim k^{5/4}$. Lemma~\ref{lem:stopping}, the
+coupling above and the maximal bound for the uniforms in
+Section~\ref{sec:change} therefore give the same $O(\lambda)$
+lower-tail probability at threshold $c\lambda bT$.
+
+In both ranges add the quadratic perturbation of
+Section~\ref{sec:change} with $\epsilon=(2dT)^{-4}/H$.
+Its total variation cost is $O(\epsilon\sqrt T)$ and
+$T\epsilon=o(\lambda bT)$ uniformly, since
+$b\gtrsim1/(H\sqrt T)$. This proves the first assertion of
+Theorem~\ref{thm:prob} for $t\le d^3$ in large dimension.
+Choose $\lambda_0$ small enough that at all horizons the first
+bound is at most $1/2$ once $d\ge1/\lambda_0$, decreasing the
+threshold from Section~\ref{sec:change} if necessary. Combining
+this with the exponential estimate there removes the prefactor:
+$\min(1/2,C e^{-a x})\le e^{-a' x}$ for $x\ge1$ and some $a'>0$.
+This proves the second assertion in large dimension.
+
+The one-block construction gives a single mixture of i.i.d.\ laws
+with the $O(\lambda)$ tail bound at scale $bT$ for every horizon.
+Conditional on the matrix and direction, including its length,
+each draw has the same unique minimizer. At $H=1$ fix a small
+$\lambda$ and average. The supremum over i.i.d.\ laws dominates
+the mixture average for each policy. This recovers the rate
+of~\cite[Corollary~2]{Smooth} even with a common unique minimizer:
 \begin{equation}\label{eq:stationarylower}
  S_d^{\rm c}(T)\gtrsim\min\{T,\sqrt d\,T^{3/4},d^{4/3}\sqrt T\}.
 \end{equation}
-Conditioning on the entire sequence gives $S_d(T)\le A_d(T)$, also
-within the restricted classes. This and the short upper bound give
-the two short regimes of Theorem~\ref{thm:frontier}, using
-\eqref{eq:stationarylower} also below $d^3$.
+For bounded $d$ one may use the one-sign construction at the end
+of Section~\ref{sec:weights}.
 
-The unique-minimum refinement applies here too. Conditional on the
-geometric variables or the one sign row, add
-$\epsilon|Y-x_*|^2/4$ to each channel parameter. This preserves
-the i.i.d.\ property and gives every draw the same unique minimizer.
-Both original parameters are at most $1/4$, and both losses have
-Lipschitz constant at most $1/32$ by the slope bounds above
-and~\eqref{eq:scale}. The inverse-uniform argument above bounds the change in
-expected regret by $T\epsilon/2+O(T^{3/2}\epsilon)$ uniformly in the policy.
-Letting $\epsilon$ decrease to zero at fixed $d,T$ proves the same
-minimax lower bounds with uniqueness imposed.
+The same perturbation applies to the elementary separation in
+Section~\ref{sec:intro}. By~\eqref{eq:scale} and~\eqref{eq:range}
+the original parameters are at most $2\cdot10^{-4}$ and the
+losses are $1/32$-Lipschitz or better. At $H=1$ the change in
+expected regret is at most $T\epsilon/2+O(T^{3/2}\epsilon)$,
+uniformly in the policy. Let $\epsilon$ decrease to zero at fixed
+$d,T$ to preserve the minimax lower bounds, also for one sign row.
+Finally conditioning on the sequence gives $S_d\le A_d$ and
+$S_d^{\rm c}\le A_d^{\rm c}$. Together with the short upper bound
+this proves the short regimes in Theorem~\ref{thm:frontier}.
+
+\subsection{Nested intervals in the remaining dimensions}\label{sec:interval}
+
+We give a one-coordinate construction valid in every dimension.
+At scale $R_j$ a hidden sign selects one of two subintervals.
+All later centers stay in the selected interval. Its flat minimum
+allows the last center to minimize every earlier loss, while the
+outer wall makes the two signs indistinguishable far from the center.
+
+Put $N=1+\lfloor\log_+t/(4\log 4)\rfloor$, $n=\lfloor T/N\rfloor$,
+$R_j=4^{1-j}$ and $\gamma=10^{-4}H^{-1}\min\{1,\sqrt{N/t}\}$.
+Then $N\le T$, $Nn\ge T/2$, $n\gamma^2\le10^{-8}$ and
+$\gamma\le10^{-4}R_N/H$. For the last inequality, when $t\ge1$
+use $N\le\sqrt t$ and $R_N\ge t^{-1/4}$.
+Draw independent uniform signs $\sigma_j$ for $1\le j\le N$,
+set $c_1=0$, $c_{j+1}=c_j+\sigma_j R_j/2$ and
+$x_*=c_{N+1}e_1\in B$. On the $n$ rounds of block $j$ put
+$u=(\langle Y,e_1\rangle-c_j)/R_j$ at action $Y$ and use the
+channel of Lemma~\ref{lem:channel} with fresh uniforms and parameter
+\[
+ \gamma F_{\sigma_j}(u),\qquad
+ F_\sigma(u)=\max\{0,1/4-\sigma u,2(|u|-1)\}.
+\]
+Use zero parameters on spare rounds. Since $|c_j|\le2/3$ and
+$H\ge1$, the field $F_{\sigma_j}$ is at most $4H/R_j$ on these
+inputs. Its Lipschitz constant in $u$ is two. The parameter is
+therefore at most $4\cdot10^{-4}$ and the loss is
+$1/(32H)$-Lipschitz or better. At $x_*$ the signed coordinate
+$\sigma_j u$ lies in $[1/3,2/3]$ by the geometric series, so
+every parameter vanishes there.
+
+Condition on all previous blocks and the seed. In a comparison
+experiment use $F_+$ for the entire current block regardless of
+the sign. Given its plays, with probability at least $1/2$ the
+independent sign satisfies $\sigma_j u\le0$ on at least half the
+rounds. For $|u|\ge9/4$ the two fields agree, and everywhere their
+difference is at most $9/2$. By~\eqref{eq:channel}--\eqref{eq:chain}
+and~\eqref{eq:pinsker}, the joint laws of sign and transcript differ
+in total variation by at most $(9/2)\sqrt{27n\gamma^2}<1/100$.
+Under the actual law the probability that more than $n/4$ uniforms
+fall outside $[1/64,63/64]$ is at most $1/8$ by Markov's inequality.
+Thus with conditional probability at least $1/3$, at least $n/4$
+rounds have both $F_{\sigma_j}\ge1/4$ and $U(1-U)\ge1/128$.
+Such a block contributes at least $\gamma n/2048$ to regret.
+
+If $S$ counts these successful blocks, successive conditioning gives
+$\EE e^{-S}\le(1-(1-e^{-1})/3)^N$. Hence $\PP(S<N/6)\le e^{-c_1N}$
+for some $c_1>0$. As regret is nonnegative on each round,
+the resulting lower bound has scale
+\[
+ \gamma T\asymp H\min\{t,\sqrt{t(1+\log_+t)}\}.
+\]
+The perturbation in Section~\ref{sec:change} makes the minimizer
+unique. Choose $\epsilon>0$ small enough that $T\epsilon/2$ is
+at most half the threshold and the additional probability is at most
+$e^{-c_1N/2}-e^{-c_1N}$. This choice is uniform over policies.
+
+For $d$ below the absolute cutoff in the preceding proof, the last
+display is comparable to $H\mathcal R_d(t)$, and
+$N\asymp1+\log_+(t/T_c)/\ell_d$, uniformly over that finite set
+of dimensions. This proves the fixed-threshold estimate after reducing
+absolute constants. The linear probability bound holds there by
+taking $C$ at least the cutoff, since $\lambda\ge1/d$. This completes
+Theorem~\ref{thm:prob}. In particular at $d=H=1$ the lower bound is
+of order $\sqrt{T\log(2T)}$ with a common unique minimizer.
 
 \section{A long-horizon upper bound on the ball}\label{sec:long}
 
@@ -1238,7 +1404,10 @@ Consider a finite prior on deterministic sequences and a fixed finite
 set of comparison points in $K=(1-1/T)B$, $T\ge2$. Let $X$ be a best
 comparison point on the realized sequence, with ties broken by index.
 Partition the points into cells of diameter at most $h\le1$, $h>0$,
-and let $I$ be the cell containing $X$. Conditional on any history,
+and let $I$ be the cell containing $X$. In this section the learner
+retains only past rounded actions and one bit per play, drawn with
+success probability equal to the observed loss. It discards the exact
+value and the uniform used to draw the bit. Conditional on this history,
 write $f$ for today's random loss, $p_i=\PP(I=i)$, and set
 \[
  x_i=\EE[X\mid I=i],\quad f_i=\EE[f\mid I=i],\quad
@@ -1340,8 +1509,7 @@ comparator into $K$ costs at most one in total. Each loss is
 $T$-Lipschitz on $K$, by extending a chord by $1/T$ at either end and
 bounding the resulting secant slope. Thus rounding costs at most one
 more. Use a cover by balls of radius $h/2$ to form at most $(1+4/h)^d$
-cells by the disjoint-ball volume bound. The learner uses only a bit
-drawn with probability of success equal to the observed loss.
+cells by the disjoint-ball volume bound.
 
 For a given finite prior play $z_0$ if $r<16\delta$.
 Otherwise play a maximizer $y$ of $V_*/D$ with probability $r/D(y)$,
@@ -3034,7 +3202,9 @@ If the loop is empty or $T=1$, the trivial cost $T$ suffices.
 
 \section{From the mean to the realized comparator}\label{sec:realized}
 
-For i.i.d. loss fields $f_t$, independence gives
+For i.i.d.\ loss fields $f_t$ take $\mathcal G_t$ to be the natural
+history of observations and private draws through the choice of $Y_t$.
+Independence gives
 $\EE[f_t(Y_t)\mid\mathcal G_t]=f(Y_t)$. Thus
 \[
  \EE R_T=\EE\sum_{t=1}^T(f(Y_t)-f_*)
@@ -3054,7 +3224,40 @@ The independent fields at fixed net points are essential to this argument.
 A scalar conditional mean alone supplies no such comparison. This proves
 Theorem~\ref{thm:stoch}.
 
-\section*{A sharper threshold under an external bound}
+\section*{Comparisons using external bounds}
+
+\paragraph{The interval.}
+Combining the upper bounds of Gao and Gao~\cite[Theorem~1.1]{GG}
+with Section~\ref{sec:interval} and the one-sign lower bound in
+Section~\ref{sec:weights} gives
+\[
+ A_1^{\rm c}(T)\asymp A_1(T)\asymp\sqrt{T\log(2T)},\qquad
+ S_1^{\rm c}(T)\asymp S_1(T)\asymp\sqrt T .
+\]
+Both restricted rates persist with uniqueness. Rescale the interval
+affinely. The fixed-objective upper bound in~\cite[Eq.~(1.2),
+Theorem~1.1(1)]{GG} allows the noise law to depend on the action.
+For the mean loss, $f_t(Y_t)-f(Y_t)$ is centered with second moment
+at most one given the past and current action. This bounds pseudo-regret.
+
+To keep the same order for the realized comparator, bound the extra
+term in Appendix~\ref{sec:realized} by $\EE\sup_x\sum_t(f(x)-f_t(x))$,
+taking the supremum over a countable dense subset of the interior.
+On each finite subset introduce an independent copy of the fields
+and swap each pair with probability $1/2$. Jensen and the triangle
+inequality bound the expected supremum by
+$2\EE\sup_x|\sum_t\sigma_t f_t(x)|$ for independent uniform signs.
+Write $f_t(x)=1-\int_0^1\mathbf1_{\{f_t(x)\le z\}}\,dz$.
+For fixed fields and $z$, each sublevel set is an interval. Scanning
+the ordered points, the signed sum of indicators is the difference
+of two partial sums, in order of first entry and first exit. Empty
+intervals can be dropped and ties broken by index. Each expected
+absolute maximum is $O(\sqrt T)$ by the maximal bound for independent
+signs (stop the exponential martingale as in Section~\ref{sec:change}
+and integrate). Integrate over $z$ and exhaust the countable set by
+finite subsets to get the claim.
+
+\paragraph{A sharper separation threshold.}
 
 For both bounded models of Theorem~\ref{thm:stoch}, Wu and
 Peng~\cite[Theorem~1.1]{Below} report the exponent $17/12-1/(6\cdot10^{10})$.
@@ -3134,7 +3337,7 @@ Richard D. Gill and Boris Y. Levit.
 Linzhe He and Lijun Zhang.
 \newblock Efficient bandit convex optimization on the Euclidean ball via
 shared orthogonal basis maintenance.
-\newblock Preprint, \arxiv{2612.04942}, December 3, 2026.
+\newblock Preprint, \href{https://arxiv.org/abs/2612.04942v1}{arXiv:2612.04942, original submission}, December 3, 2026.
 
 \bibitem{KM}
 Young-Heon Kim and Emanuel Milman.
