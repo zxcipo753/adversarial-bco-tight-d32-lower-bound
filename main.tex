@@ -2,9 +2,7 @@
 \usepackage[margin=1.12in,top=1in,bottom=1.08in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
-\usepackage{xcolor}
-\definecolor{inkblue}{RGB}{19,60,99}
-\usepackage[colorlinks=true,allcolors=inkblue,hyperfootnotes=false,bookmarksnumbered=true]{hyperref}
+\usepackage[hidelinks,hypertexnames=false,hyperfootnotes=false,bookmarksnumbered=true]{hyperref}
 \hypersetup{
   pdftitle={A Dimension Gap in Bandit Convex Optimization: Oblivious Losses with a Common Minimizer},
   pdfauthor={Qian Peng and Peiwei Wu},
@@ -15,6 +13,7 @@
 \renewcommand{\theheadline}{\Alph{headline}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{corollary}[theorem]{Corollary}
+\newtheorem*{conditional}{Conditional corollary}
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
 \theoremstyle{remark}
@@ -44,67 +43,195 @@
 \maketitle
 
 \begin{abstract}
-How much harder is an arbitrary sequence than independent, identically
-distributed losses when one point minimizes every loss? On the Euclidean unit ball a learner observes just the value of
-each convex loss at its play. For losses in $[0,1]$ fixed in advance,
-we prove that minimax expected static regret has order
-$\min\{T,\sqrt d\,T^{3/4}\}$ through $T=d^4/\log^{2/3}(2d)$.
-At $T=d^4$ our lower bound is of order
-$d^{7/2}(\log\log d)^{1/3}/(\log d)^{1/6}$.
-At $T=\lceil d^{4+\eta}\rceil$ for fixed $\eta>0$ it exceeds
-$d^{3/2}\sqrt T$ by a factor growing as
+A learner observes one value per round of a convex loss in $[0,1]$ on
+the Euclidean unit ball. For i.i.d.\ losses we bound expected regret
+against the best fixed action in hindsight by
+$\widetilde O(d^{17/12}\sqrt T)$ without a Lipschitz assumption.
+For losses fixed in advance we prove an elementary lower bound.
+Together these self-contained estimates give a polynomial separation
+at $T=\lceil d^p\rceil$ for every fixed $p>11/3$, even if the
+oblivious losses are $1/8$-Lipschitz and share a minimizer.
+
+Sequential direction tests on a hidden linear graph, stopped using
+observed losses, give finer oblivious bounds even for $1/8$-Lipschitz
+losses with a common unique minimizer. Minimax expected regret has order
+$\min\{T,\sqrt d\,T^{3/4}\}$ through $d^4/\log^{2/3}(2d)$.
+At $T=d^4$ the lower bound is of order
+$d^{7/2}(\log\log d)^{1/3}/(\log d)^{1/6}$, and at $T=\lceil d^{4+\eta}\rceil$
+for fixed $\eta>0$ it exceeds $d^{3/2}\sqrt T$ by a factor of order
 $\sqrt\eta\,(\log d)^{1/3}/(\log\log d)^{1/6}$.
-These rates hold even for $1/8$-Lipschitz losses with a common unique minimizer.
-The earlier $d^{3/2}\sqrt T/\log d$ mean lower bound of mt0-svg used an adaptive
-adversary and $T\ge d^{10}$. We combine sequential direction tests on
-a hidden linear graph with a stopping rule based on observed losses.
-For i.i.d.\ fields we give a self-contained $\widetilde O(d^{17/12}\sqrt T)$
-upper bound against the same realized comparator, extending the
-Lipschitz argument of mt0-svg to bounded observations. This yields a
-polynomial separation at every fixed horizon power above $11/3$.
 \end{abstract}
 
-\section{What changes when the losses are fixed in advance?}\label{sec:intro}
+\section{The dimension gap}\label{sec:intro}
 
-Suppose a good play must satisfy an unknown linear constraint and
-move in a useful direction along it. Yesterday's observations can help
-estimate the constraint. They may say very little about today's
-direction. Can this happen repeatedly if the entire sequence was fixed
-before play and the same action solves every round? We show that it can,
-and quantify the price of learning those directions with one observation
-per round.
-
-\paragraph{Model.}
-Let $d,T$ be positive integers, $B=B_2^d=\{x\in\RR^d:|x|\le1\}$, and
-write $|\cdot|$ or $\norm{\cdot}$ for the Euclidean norm of a vector.
-The functions $f_t:B\to[0,1]$ are convex. A policy chooses $Y_t\in B$ as
-a jointly measurable function of an independent private random seed and
-the history $(Y_i,Z_i)_{i<t}$. The only feedback is $Z_t=f_t(Y_t)$.
-We require jointly measurable evaluations in the point and any randomness
-of the loss. Define
+Let $d,T$ be positive integers and $B=B_2^d=\{x\in\RR^d:|x|\le1\}$,
+with $|\cdot|$ and $\norm{\cdot}$ denoting Euclidean norm. The losses
+$f_t:B\to[0,1]$ are convex. A policy chooses $Y_t\in B$ as a jointly
+measurable function of an independent private seed and the history
+$(Y_i,Z_i)_{i<t}$. Its only feedback is $Z_t=f_t(Y_t)$. Evaluations
+are jointly measurable in the point and any loss randomness.
+Policies may know $d,T$. Define
 \begin{equation}\label{eq:model}
  R_T=\sum_{t=1}^T f_t(Y_t)-\inf_{x\in B}\sum_{t=1}^T f_t(x),\quad
  A_d(T)=\inf_\pi\sup_{f_{1:T}}\EE_\pi R_T,\quad
  S_d(T)=\inf_\pi\sup_{\mathcal D}\EE_{\pi,\mathcal D^{\otimes T}} R_T .
 \end{equation}
-The first supremum is over deterministic sequences fixed before play
-(oblivious adversaries). The second is over unknown laws $\mathcal D$ of
-loss functions. The fields $f_t$ are i.i.d. under this law. Policies may
-know $d,T$. No global Lipschitz constant or boundary continuity is assumed.
-The comparator value is measurable because it equals the infimum over any countable dense
-subset of the open ball. Indeed contraction toward zero increases a bounded
-convex loss by at most the contraction fraction, and finite convex functions
-are continuous in the interior. Throughout, $\log$ denotes the natural logarithm.
+In $A_d$ the supremum is over deterministic sequences fixed before play
+(oblivious losses). In $S_d$ the fields are independent draws from one
+unknown law $\mathcal D$.
+Both games use the realized infimum. It is measurable even without
+boundary continuity or a global Lipschitz bound. Indeed contraction
+toward zero by a fraction $\delta$ costs at most $\delta$ per loss by
+convexity. Interior continuity then gives the same infimum over any
+countable dense subset of the open ball.
 
-Write $A_d^{\rm c},S_d^{\rm c}$ for the corresponding values with
-$1/8$-Lipschitz losses sharing a minimizer. In the stochastic case the
+Write $A_d^{\rm c},S_d^{\rm c}$ for the values restricted to
+$1/8$-Lipschitz losses sharing a minimizer. For i.i.d.\ fields the
 Lipschitz bound holds almost surely and one fixed point minimizes a
-draw almost surely. We write $\lesssim$ and $\asymp$ for inequalities
-and comparisons up to absolute positive constants, and $\log_+ u=
-\max(0,\log u)$. Powers of logarithms are suppressed only in bounds
-marked with a tilde.
+draw almost surely. We use natural logs, $\log_+ u=\max(0,\log u)$,
+and $\lesssim,\asymp$ for bounds up to absolute positive constants.
+A tilde suppresses powers of logarithms. In $O_p$ the constant may depend on $p$.
 
-\subsection{The horizon dependence}
+\paragraph{Main separation.}
+Combining $S_d(T)=\widetilde O(d^{17/12}\sqrt T)$ from
+Theorem~\ref{thm:stoch} with the equal-weight bound~\eqref{eq:all}
+gives, for every fixed $p>11/3$ and $T=\lceil d^p\rceil$,
+\[
+ \frac{S_d(T)}{A_d^{\rm c}(T)}
+ =\widetilde O_p\!\left(d^{-\min\{(p-11/3)/4,\,1/12\}}\right).
+\]
+Corollary~\ref{cor:gap} gives uniform bounds on polynomial windows.
+The proof is independent of the hidden graph and of all external
+bandit bounds.
+
+\subsection{Explicit bounds for oblivious losses}\label{sec:explicit}
+
+\begin{theorem}[Large horizons]\label{thm:main}
+For every fixed $0<\eta\le 1$, every integer $d\ge\max\{4096,256/\eta\}$ and
+every integer $T\ge\lceil d^{4+\eta}\rceil$,
+\begin{equation}\label{eq:main}
+ \boxed{\displaystyle \Reg\ \ge\ \frac{10^{-4}}{192}\sqrt{\eta}\,d^{3/2}\sqrt T .}
+\end{equation}
+The bound holds even if the losses are $1/8$-Lipschitz and have a common
+minimizer. One law on complete sequences works against every policy for
+each choice of parameters. There is no upper restriction on $T$.
+\end{theorem}
+
+In particular, $\eta=1/2$ gives a universal coefficient for
+$T\ge\lceil d^{9/2}\rceil$.
+
+\begin{theorem}[All horizons and the fourth power]\label{thm:all}
+For integers $d\ge4096$ and $T\ge1$, even with $1/8$-Lipschitz losses
+sharing a minimizer,
+\begin{equation}\label{eq:all}
+ \Reg\ \ge\ \frac{10^{-4}}{12\sqrt{128}}
+ \min\left\{T,\ \sqrt d\,T^{3/4},\quad
+                \frac{d^{3/2}\sqrt T}{\sqrt{\log(2d)}}\right\}.
+\end{equation}
+In addition, put $M=d/(64\log(2d))$, $z=\sqrt T/(dM)$. If $z\ge1$, then
+\begin{equation}\label{eq:transition}
+ \Reg\ge\frac{10^{-4}}{12}\,d\sqrt{T\min\{d/256,\ M(1+\log z)/8\}}.
+\end{equation}
+In particular for an absolute $c>0$,
+\begin{equation}\label{eq:fourth}
+ A_d(d^4)\ge c\,d^{7/2}\sqrt{\frac{\log\log d}{\log d}} .
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[Short horizons]\label{thm:short}
+For every $d,T\ge1$,
+\begin{equation}\label{eq:short}
+ \Reg\le\min\{T,\ 4\sqrt d\,T^{3/4}\}.
+\end{equation}
+Consequently $A_d(d^3)=\Theta(d^{11/4})=o(d^{3/2}\sqrt{d^3})$ as
+$d\to\infty$. The same order holds at $d^3$ under the loss restrictions
+of Theorem~\ref{thm:all}.
+\end{theorem}
+
+\subsection{The stochastic bound and the separation}
+
+\begin{theorem}[Bounded stochastic losses]\label{thm:stoch}
+There are absolute $C,s>0$ such that for all $d,T\ge1$,
+\begin{equation}\label{eq:stoch}
+ S_d(T)\le\min\{T,\ C d^{17/12}\sqrt T\,\log^s(2dT)\}.
+\end{equation}
+For each $d,T$ a single policy achieves the same bound on expected
+pseudo-regret
+$\EE\sum_{t=1}^T(f(Y_t)-\inf_B f)$ for every admissible scalar oracle below.
+For a fixed measurable convex $f:B\to[0,1]$ the responses satisfy
+\[
+ Z_t\in[0,1],\qquad \mathbb E[Z_t\mid\mathcal G_t]=f(Y_t)\quad\text{a.s.}
+\]
+The pre-observation $\sigma$-fields $\mathcal G_t$ increase with $t$.
+Each contains the public history, private state and all coins
+drawn through the choice of $Y_t$, including the current query-generation
+coins. After observing $Z_t$, the learner draws each new coin independently
+of the entire preceding history, including $Z_t$. Only the i.i.d. field
+model in~\eqref{eq:model} is used for the realized comparator.
+\end{theorem}
+
+\begin{corollary}[Separation in dimension]\label{cor:gap}
+At $T=d^5$ we have
+\begin{equation}\label{eq:gap}
+ \frac{S_d(d^5)}{A_d(d^5)}=O\!\left(d^{-1/12}\log^s(2d)\right)=o(1).
+\end{equation}
+More generally, fix $\epsilon>0$ and a finite $p\ge11/3+\epsilon$.
+For $d^{11/3+\epsilon}\le T\le d^p$,
+\begin{equation}\label{eq:poly}
+ \frac{S_d(T)}{A_d(T)}
+ =O_p\!\left(d^{-\min\{\epsilon/4,1/12\}}\log^{s+1/2}(2d)\right)=o(1).
+\end{equation}
+Both conclusions remain true when both minimax problems are restricted to
+$1/8$-Lipschitz losses with a common minimizer. In the stochastic restriction
+one fixed point minimizes a draw almost surely.
+\end{corollary}
+
+\begin{proof}
+The zero loss gives nonnegativity. Since $S_d^{\rm c}\le S_d$ and
+$A_d\ge A_d^{\rm c}>0$ by~\eqref{eq:all} for $d\ge4096$, it suffices
+to bound $S_d/A_d^{\rm c}$. At $T=d^5$ divide~\eqref{eq:stoch}
+by~\eqref{eq:main} with $\eta=1$ to obtain~\eqref{eq:gap}.
+For general $T$, division by~\eqref{eq:all} gives
+\[
+ \frac{S_d(T)}{A_d^{\rm c}(T)}
+ \lesssim \log^s(2dT)\max\left\{\frac{d^{17/12}}{\sqrt T},\,
+ \left(\frac{d^{11/3}}{T}\right)^{1/4},\,
+ d^{-1/12}\sqrt{\log(2d)}\right\}.
+\]
+The middle term $d^{11/12}/T^{1/4}$ equals one at $T=d^{11/3}$.
+In the stated window the first two terms are at most
+$d^{-5/12-\epsilon/2}$ and $d^{-\epsilon/4}$. Since
+$\log(2dT)\le(1+p)\log(2d)$, the constant in~\eqref{eq:poly}
+is uniform in $0<\epsilon\le p-11/3$ for each $p$. The limit is for
+fixed $\epsilon$. For the opening claim take $\epsilon=p-11/3$ and
+use $p+1$ as the upper exponent, since
+$d^p\le\lceil d^p\rceil\le2d^p\le d^{p+1}$.
+\end{proof}
+
+This comparison gives no saving at $p=11/3$ and no uniform little-oh
+over superpolynomial horizons.
+
+\paragraph{Proof dependencies.}
+Appendix~\ref{sec:lower} turns the channel of Lemma~\ref{lem:channel}
+into Proposition~\ref{prop:weighted}. Equal weights give~\eqref{eq:all}
+and geometric weights give~\eqref{eq:main} and~\eqref{eq:transition}--\eqref{eq:fourth}.
+On the stochastic side Lemma~\ref{lem:stage} uses the descent proof
+of Section~\ref{sec:short} for large gaps and
+Appendices~\ref{sec:frame}--\ref{sec:loop} for small ones.
+Appendix~\ref{sec:pseudoregret} balances the cost
+$\widetilde O(d^{17/6}/G)$ of reaching gap $G$ against $TG$, giving
+the exponent $17/12$. Appendix~\ref{sec:realized} passes from
+pseudo-regret to the realized comparator.
+
+\paragraph{Formal scope.}
+The Lean~4 archive covers Theorems~\ref{thm:main}--\ref{thm:stoch} and
+Corollary~\ref{cor:gap} as stated. Its scalar proof uses log exponent
+$216$ and Gaussian descent for large gaps in place of the compact
+kernel of Section~\ref{sec:short}. The opening ratio follows by division.
+Theorems~\ref{thm:frontier} and~\ref{thm:prob}, uniqueness and the
+optimized constant in Section~\ref{sec:short} lie outside the archive.
+
+\section{Regret across horizons}\label{sec:horizons}
 
 Put $L_d=\log(2d)$, $\ell_d=\log(2+L_d)$ and $T_c=d^4/L_d^{2/3}$.
 For a real horizon parameter $t>0$ set $x=\log_+(t/T_c)$ and define
@@ -169,296 +296,146 @@ For a fixed $\lambda=\lambda_0>0$ this probability is also at most
 $C\exp(-c'(1+\log_+(t/T_c)/\ell_d))$. All constants are absolute.
 \end{headline}
 
-Here~\eqref{eq:model} uses $\mathcal K$ in place of $B$.
-The probability includes the sequence and the learner's seed.
-For each policy a deterministic sequence attains at least the resulting
-success probability at a specified threshold, by averaging. No single
-deterministic sequence can defeat every policy, since a constant policy
-could play its minimizer. At long horizons $H\sqrt{T/H^2}=\sqrt T$.
-The radius still enters the logarithms and determines when the bound
-starts to apply. The Lipschitz
-constant is in the displayed coordinates.
+Here~\eqref{eq:model} uses $\mathcal K$ in place of $B$, with the
+Lipschitz constant in these coordinates. Probability includes the
+sequence and seed. For each policy and threshold, averaging gives a
+deterministic sequence attaining at least the stated success probability.
+A single deterministic sequence cannot defeat every policy since one
+could always play its minimizer. At long horizons $H\sqrt{T/H^2}=\sqrt T$,
+though $H$ still affects the logarithms and the range of applicability.
 
-\subsection{Why the fourth power arises}
+\paragraph{How the bounds fit together.}
+Section~\ref{sec:graph} proves Theorem~\ref{thm:prob}. At $H=1$ it
+gives the oblivious lower bound of Theorem~\ref{thm:frontier} for
+$T\ge d^3$. Below $d^3$ use the stochastic lower bound of
+Section~\ref{sec:onegraph} and $S_d^{\rm c}\le A_d^{\rm c}$.
+For the upper bounds combine Theorems~\ref{thm:short} and~\ref{thm:stoch}
+with Section~\ref{sec:long} and $S_d\le A_d$.
 
-The intersection of $\sqrt d\,T^{3/4}$ with $d^{3/2}\sqrt T$ is $d^4$.
-To see why the first scale is attainable as a lower bound for so long,
-consider blocks with orthogonal directions $h_i$. A single point
-$x=\sum_i a h_i$ must contain every desired coordinate. Putting a wall
-at radius comparable to $a$ stops the learner from amplifying a weak
-directional signal. It also excludes $x$. Cutting the dual ball defining
-the wall restores feasibility, at the cost of possible information about
-later directions. With equal coordinates the cuts can be made rare
-when $a$ is of order $\sqrt{\log d/d}$. This elementary construction
-already gives the short rate through order $d^4/\log^2 d$.
+\paragraph{Why the fourth power arises.}
+The scales $\sqrt d\,T^{3/4}$ and $d^{3/2}\sqrt T$ meet at $T=d^4$.
+At $T=\lceil d^p\rceil$ the ratio $A_d(T)/(d^{3/2}\sqrt T)$ tends
+to zero for fixed $p<4$ by~\eqref{eq:short}. For fixed $p>4$,
+\eqref{eq:main} with $\eta=\min(1,p-4)$ bounds it away from zero,
+and Theorem~\ref{thm:frontier} gives divergence.
 
-The next step is to separate the displacement $a$ from the precision
-$\tau$ at which the learner can use it. Lift $x$ to $(x,Ax)$ for an
-unknown matrix $A$. A new direction is observable only near the graph
-of $A$. Estimating $A$ pays off across many blocks, so an argument that
-charges for learning it afresh in each block would give a spurious lower
-bound. We keep a posterior matrix for the remaining columns, and charge
-a separate score for each new direction. With height $b$ over $T$ plays,
-the two sufficient conditions at one precision are, up to constants,
+To force the short rate, give the comparator equal coordinates $a$
+along successive orthogonal directions (Appendix~\ref{sec:lower}).
+A radial wall at scale $a$ prevents signal amplification but excludes
+the comparator. Cutting the dual ball restores feasibility while rarely
+revealing later directions for $a\asymp\sqrt{\log d/d}$. This works
+through order $d^4/\log^2 d$.
+
+Lifting $x$ to $(x,Ax)$ for a hidden matrix $A$ separates displacement
+$a$ from the precision $\tau$ needed to observe a direction near the
+graph. Information about $A$ persists across blocks. We track it by a
+posterior matrix and estimate each fresh direction separately. At
+height $b$ and one precision the two budgets of Lemma~\ref{lem:stopping}
+on the ball reduce, up to constants, to
 \[
  T b^2 a/\tau\lesssim d^3,\qquad T b^2\tau^2\lesssim d^2 .
 \]
-Their balance gives $\tau^3\asymp a/d$. Setting $b$ proportional to
-$\tau$ gives $T_c$. For larger $T$ we successively halve the precision
-width and then place fresh graphs at smaller radii. A stopping rule
-using only the observed excess converts the two charges into a probability
-bound. All the stages still have one final comparison point.
+Balancing gives $\tau^3\asymp a/d$, hence $T_c$ for $b\asymp\tau$
+at the above $a$. For longer runs we halve the width in phases and
+use fresh graphs at smaller radii, keeping a single final comparator.
+Stopping on observed excess gives the probability bound.
 
-For the long-horizon upper bound a different difficulty appears.
-Paying entropy for a fine net introduces a $\log T$ even near $d^4$.
-We use a coarser cell containing the optimal point. Inside it, the
-conditional mean moves as a martingale and its squared movements cost
-at most the squared cell diameter. A Gaussian integration formula for
-a finite cloud lets us use both kinds of information in the same round.
-The resulting policy is an existence result.
+For the upper bound, charging entropy on a fine net would cost $\log T$
+even near $d^4$. Lemma~\ref{lem:weights} integrates over a finite cloud
+so Lemma~\ref{lem:information} can account for both the optimal point's
+coarse cell and its position within that cell. Only the cell costs
+entropy. The conditional mean inside it is a martingale whose expected
+sum of squared increments is bounded by the squared diameter.
 
-\paragraph{Organization.}
-Section~\ref{sec:explicit} gives explicit bounds and the separation.
-Section~\ref{sec:context} compares the assumptions with previous work.
-Section~\ref{sec:tools} gives the short policy and scalar channel.
-Sections~\ref{sec:graph} and~\ref{sec:long} prove the graph lower bounds
-and the long upper bound. Appendix~\ref{sec:lower} gives the elementary
-construction with explicit constants. Appendices~\ref{sec:stages}--\ref{sec:realized}
-prove the stochastic upper bound without an external bandit theorem.
+\section{Related bounds}\label{sec:context}
 
-\section{Explicit bounds and the dimension gap}\label{sec:explicit}
+\paragraph{Choice of adversary.}
+Bubeck, Eldan and Lee~\cite[Section~1.1, Conjecture~1]{BEL} proposed
+$d^{3/2}\sqrt T$ up to logarithms for large $d,T$, with a computational
+requirement on their polytopes. An adaptive loss may depend measurably
+on the past before each fresh draw. On general bodies, for $d\ge4\cdot10^6$ and
+$T\ge d^{10}$, mt0-svg~\cite[Theorem~1.4]{MT} obtains adaptive mean
+regret $\gtrsim d^{3/2}\sqrt T/\log d$. The common minimizing tip
+ensures nonnegative regret, but posterior dependence lets the losses
+vary with the learner's seed even at fixed tip and adversary randomness.
+For the same dimensions, clause (ii) gives fixed losses with regret at
+least $8\cdot10^{-6}d\sqrt{T\ell}/(\log d\sqrt{\log T})$ with probability
+above $\delta$ for $\ell=\log(1/\delta)\ge60$, $T\ge d^6\ell$.
+Gaining a power of $d$ through $\ell$ makes $\delta$ exponentially
+small. Theorem~\ref{thm:prob} needs only fixed positive probability
+to bound the mean.
 
-For reference we give a second, elementary lower construction, with
-numerical constants and a dimension cutoff. It needs only a sequence
-of sign tests. Together with the two upper bounds below, it proves a polynomial
-separation independently of the graph argument.
+On an interval Gao and Gao~\cite[Theorem~1.1(2), Sections~2--3]{GG}
+obtain order $\sqrt{T\log(2T)}$. In their lower bound the learner
+observes successive quadratics exactly. The comparator lies near the
+centers and need not minimize each loss. Composition with
+$y\mapsto(1+y_1)/2$ rules out a uniform
+$O(d^{3/2}\sqrt T)$ bound at fixed $d$ in the full class. Here the
+factor diverges at polynomial horizons with a common minimizer.
+Their successive location refinements also relate to Section~\ref{sec:cells}.
 
-\subsection{Oblivious losses}
+\paragraph{Lower bounds.}
+The dent near a minimizer in~\cite[Lemma~10, Theorems~11--12]{BLS}
+gives lower bounds for Thompson sampling and a one-round information ratio.
+Our tests must withstand adaptive queries across rounds. The sign
+tests in Appendix~\ref{sec:lower} are related to~\cite[Lemma~4]{Shamir}.
+For a fixed Lipschitz objective with Gaussian noise, the hidden graph
+of Rajaraman and Han~\cite[Theorem~1.2, Sections~2--3]{RH} gives
+$\sqrt d\,T^{3/4}$ from order $d^2$ to $d^{10/3}$ and $d^{4/3}\sqrt T$
+thereafter. Section~\ref{sec:onegraph} recovers these scales for bounded
+feedback~\cite[Corollary~2]{Smooth}. The deterministic zero-path-budget
+case of~\cite[Theorem~1]{Dynamic} treats the static benchmark up to
+logarithmic factors.
 
-\begin{theorem}[Large horizons]\label{thm:main}
-For every fixed $0<\eta\le 1$, every integer $d\ge\max\{4096,256/\eta\}$ and
-every integer $T\ge\lceil d^{4+\eta}\rceil$,
-\begin{equation}\label{eq:main}
- \boxed{\displaystyle \Reg\ \ge\ \frac{10^{-4}}{192}\sqrt{\eta}\,d^{3/2}\sqrt T .}
-\end{equation}
-The bound holds even if the losses are $1/8$-Lipschitz and have a common
-minimizer. One law on complete sequences works against every policy for
-each choice of parameters. There is no upper restriction on $T$.
-\end{theorem}
+\paragraph{Upper bounds on the ball.}
+For bounded losses without global Lipschitz continuity,
+\cite[Theorem~1]{Lat} gives $O(d^{5/2}\sqrt T\log(2T))$ and
+\cite[Theorems~1--2]{FHM} gives $\widetilde O(d^{7/2}\sqrt T)$
+against adversaries and $\widetilde O(Md^2\sqrt T)$ for one loss with
+stochastic noise ($M=d^{-1/2}$ on a symmetric ball).
+For~\cite[Theorem~2]{BJLR} set $K=\sqrt d\,B$, use $f_t(y/\sqrt d)$
+and zero noise. Regret is unchanged, $B\subseteq K\subseteq2dB$,
+and $M=\max\{d^{-1/2},\EE\pi_K(U)\}=d^{-1/2}$ since the gauge is
+constant on the unit sphere supporting uniform $U$.
+At failure probability $1/(2T)$ for $T\ge2$, $R_T\le T$ gives
+$O(d^{3/2}\sqrt T\log^5(2dT))$ in expectation. With probability of
+failure $(T+1)^{-2}$, \cite[Theorem~1]{HZ} similarly gives
+$O(d L^{3/2}\sqrt{(d+L)T})$ for $L=\log(e dT)$. Both allow adaptive
+losses. See also the oracle in~\cite[Theorem~1.2]{MT}.
+Section~\ref{sec:long} assumes obliviousness and makes no efficiency claim.
 
-In particular, $\eta=1/2$ gives a universal coefficient for $T\ge\lceil
-d^{9/2}\rceil$. A second choice of parameters gives a bound for shorter
-horizons as well.
+For short horizons Flaxman, Kalai and McMahan~\cite[Theorems~1--2]{FKM}
+distinguish bounded and Lipschitz losses.
+The bound in~\cite[Assumption~6.1, Theorem~6.13]{LatBook}
+is $1+4(\vartheta\log T)^{1/4}\sqrt d\,T^{3/4}$ with constant barrier
+parameter $\vartheta$ available on the ball. Matching play and smoothing
+densities removes this logarithm.
 
-\begin{theorem}[All horizons and the fourth power]\label{thm:all}
-For integers $d\ge4096$ and $T\ge1$, even with $1/8$-Lipschitz losses
-sharing a minimizer,
-\begin{equation}\label{eq:all}
- \Reg\ \ge\ \frac{10^{-4}}{12\sqrt{128}}
- \min\left\{T,\ \sqrt d\,T^{3/4},\quad
-                \frac{d^{3/2}\sqrt T}{\sqrt{\log(2d)}}\right\}.
-\end{equation}
-In addition, put $M=d/(64\log(2d))$, $z=\sqrt T/(dM)$. If $z\ge1$, then
-\begin{equation}\label{eq:transition}
- \Reg\ge\frac{10^{-4}}{12}\,d\sqrt{T\min\{d/256,\ M(1+\log z)/8\}}.
-\end{equation}
-In particular for an absolute $c>0$,
-\begin{equation}\label{eq:fourth}
- A_d(d^4)\ge c\,d^{7/2}\sqrt{\frac{\log\log d}{\log d}} .
-\end{equation}
-\end{theorem}
+\paragraph{Stochastic methods.}
+Second-order Gaussian updates in~\cite[Theorem~1]{LG} treat unconstrained
+Lipschitz optimization with conditionally subgaussian noise.
+For a 1-Lipschitz objective, mt0-svg~\cite[Theorem~1.1]{MS} obtains
+$17/12$ with independent centered unit-subgaussian noises of possibly
+different laws. Theorem~10.1 and Lemma~10.2 there cover bounded i.i.d.\
+1-Lipschitz fields against the realized optimum, enough for the restricted
+stochastic side of Corollary~\ref{cor:gap}. That work discusses $11/3$
+and adaptive adversaries.
 
-\begin{theorem}[Short horizons]\label{thm:short}
-For every $d,T\ge1$,
-\begin{equation}\label{eq:short}
- \Reg\le\min\{T,\ 4\sqrt d\,T^{3/4}\}.
-\end{equation}
-Consequently $A_d(d^3)=\Theta(d^{11/4})=o(d^{3/2}\sqrt{d^3})$ as
-$d\to\infty$. The same order holds at $d^3$ under the loss restrictions
-of Theorem~\ref{thm:all}.
-\end{theorem}
-
-For $T=\lceil d^p\rceil$ and fixed $p<4$, the bound in~\eqref{eq:short} divided by
-$d^{3/2}\sqrt T$ tends to zero. For fixed $p>4$, Theorem~\ref{thm:main}
-with $\eta=\min(1,p-4)$ gives a positive lower bound on the
-normalized minimax value. Theorem~\ref{thm:frontier} strengthens
-the latter conclusion to divergence.
-\subsection{Independent losses}
-
-\begin{theorem}[Bounded stochastic losses]\label{thm:stoch}
-There are absolute $C,s>0$ such that for all $d,T\ge1$,
-\begin{equation}\label{eq:stoch}
- S_d(T)\le\min\{T,\ C d^{17/12}\sqrt T\,\log^s(2dT)\}.
-\end{equation}
-For each $d,T$ a single policy achieves the same bound on expected
-pseudo-regret
-$\EE\sum_{t=1}^T(f(Y_t)-\inf_B f)$ for every admissible scalar oracle below.
-For a fixed measurable convex $f:B\to[0,1]$ the responses satisfy
-\[
- Z_t\in[0,1],\qquad \mathbb E[Z_t\mid\mathcal G_t]=f(Y_t)\quad\text{a.s.}
-\]
-The pre-observation $\sigma$-fields $\mathcal G_t$ increase with $t$.
-Each contains the public history, private state and all coins
-drawn through the choice of $Y_t$, including the current query-generation
-coins. After observing $Z_t$, the learner draws each new coin independently
-of the entire preceding history, including $Z_t$. Only the i.i.d. field
-model in~\eqref{eq:model} is used for the realized comparator.
-\end{theorem}
-
-\begin{corollary}[Separation in dimension]\label{cor:gap}
-At $T=d^5$ we have
-\begin{equation}\label{eq:gap}
- \frac{S_d(d^5)}{A_d(d^5)}=O\!\left(d^{-1/12}\log^s(2d)\right)=o(1).
-\end{equation}
-More generally, fix $\epsilon>0$ and a finite $p\ge11/3+\epsilon$.
-For $d^{11/3+\epsilon}\le T\le d^p$,
-\begin{equation}\label{eq:poly}
- \frac{S_d(T)}{A_d(T)}
- =O_p\!\left(d^{-\min\{\epsilon/4,1/12\}}\log^{s+1/2}(2d)\right)=o(1).
-\end{equation}
-Both conclusions remain true when both minimax problems are restricted to
-$1/8$-Lipschitz losses with a common minimizer. In the stochastic restriction
-one fixed point minimizes a draw almost surely.
-\end{corollary}
-
-\begin{proof}
-Use Theorem~\ref{thm:main} with $\eta=1$ in~\eqref{eq:gap}. For the
-general claim divide~\eqref{eq:stoch} by~\eqref{eq:all}. The result is
-at most an absolute constant times
-\[
- \log^s(2dT)\max\left\{\frac{d^{17/12}}{\sqrt T},\,
- \frac{d^{11/12}}{T^{1/4}},\ d^{-1/12}\sqrt{\log(2d)}\right\}.
-\]
-The first two entries are at most $d^{-5/12-\epsilon/2}$ and
-$d^{-\epsilon/4}$, respectively. The logarithm is $O_p(\log(2d))$.
-Restricting the stochastic class cannot raise its minimax regret, and the
-oblivious lower bounds already hold in the smaller class.
-\end{proof}
-
-Here the constant in~\eqref{eq:poly} may be chosen for each $p$
-uniformly in all $0<\epsilon\le p-11/3$. This comparison alone gives
-no uniform little-oh over superpolynomial horizons.
-
-\paragraph{Formal scope.}
-Lean 4 verifies the bounds in
-Theorems~\ref{thm:main}--\ref{thm:stoch} and Corollary~\ref{cor:gap}
-using a Gaussian large-gap policy for Theorem~\ref{thm:stoch}, while
-Theorems~\ref{thm:frontier} and~\ref{thm:prob} have analytic proofs only.
-
-\section{Relation to earlier bounds}\label{sec:context}
-
-\paragraph{Adversary and comparator.}
-Bubeck, Eldan and Lee~\cite[Section~1.1, Conjecture~1]{BEL}
-proposed the $d^{3/2}\sqrt T$ scale up to logarithms for large dimension
-and horizon, with a computational requirement on their polytopes.
-In the adaptive game the loss can depend measurably on the past before
-the learner's fresh draw. On general bodies mt0-svg~\cite[Theorem~1.4]{MT}
-gives an adaptive mean lower bound of order $d^{3/2}\sqrt T/\log d$
-for $d\ge4\cdot10^6$, $T\ge d^{10}$. The construction has nonnegative
-regret and a common minimizing tip. Its next loss depends on the posterior,
-so fixing the tip and adversary randomness need not fix the losses across
-learner seeds. The fixed-loss clause (ii) of the same theorem gives,
-for $\ell=\log(1/\delta)\ge60$ and $T\ge d^6\ell$ in that dimension range,
-a threshold $8\cdot10^{-6}d\sqrt{T\ell}/(\log d\sqrt{\log T})$
-with probability greater than $\delta$. Increasing $\ell$ to gain a
-power of $d$ reduces this probability exponentially. In
-Theorem~\ref{thm:prob} the losses are fixed before any play and a
-fixed positive probability suffices for the expectation lower bound.
-
-Gao and Gao~\cite[Theorem~1.1(2) and Sections~2--3]{GG} give order
-$\sqrt{T\log(2T)}$ on an interval, with a lower bound using exact
-observations of successive quadratics. Their comparator is close to
-the successive centers and need not minimize each loss. Composing
-with $y\mapsto(1+y_1)/2$ already rules out a uniform log-free
-$O(d^{3/2}\sqrt T)$ upper bound at fixed $d$ in the full class.
-Our growing-dimensional example gives a diverging factor at polynomial
-horizons with a common minimizer. The use of progressively finer
-locations in their upper bound is also relevant to Section~\ref{sec:cells}.
-
-\paragraph{Related constructions.}
-Bakhtiari, Lattimore and Szepesv\'ari~\cite[Lemma~10 and Theorems~11--12]{BLS}
-use a dent near a minimizing point for Thompson sampling and a one-round
-information-ratio obstruction. The lower bound here must survive
-adaptively chosen queries over many rounds. The coordinate tests in
-Appendix~\ref{sec:lower} are related to Shamir's adaptive sign tests
-\cite[Lemma~4]{Shamir}. Rajaraman and Han~\cite[Theorem~1.2 and
-Sections~2--3]{RH} use a hidden linear graph for stochastic optimization
-with a fixed Lipschitz objective and Gaussian observations. They obtain
-the lower scales $\sqrt d\,T^{3/4}$ from order $d^2$ to $d^{10/3}$ and
-$d^{4/3}\sqrt T$ thereafter. For bounded feedback see also Wu and
-Peng~\cite[Corollary~2]{Smooth} and Peng and Wu~\cite[Section~8]{Contracted}.
-Section~\ref{sec:onegraph} recovers the bounded comparison in our notation.
-The additional issue for the oblivious construction is to retain all
-information about a common map as the tested direction and precision
-change. The deterministic zero-path-budget case of~\cite[Theorem~1]{Dynamic}
-concerns the static benchmark with logarithmic losses in the rates.
-
-\paragraph{Adversarial upper comparisons.}
-Lattimore~\cite[Theorem~1]{Lat} gives $O(d^{5/2}\sqrt T\log(2T))$ on
-the ball. Fokkema, van der Hoeven, Lattimore and Mayo~\cite[Theorems~1--2]{FHM}
-give $\widetilde O(d^{7/2}\sqrt T)$ for adversarial losses and
-$\widetilde O(Md^2\sqrt T)$ for a fixed loss with stochastic noise,
-with $M=d^{-1/2}$ available in the latter on a symmetric ball.
-These bounds allow bounded losses without global Lipschitz continuity.
-
-For the comparison with Bakhtiari, Jamieson, Lattimore and Ratliff
-\cite[Theorem~2]{BJLR}, use zero observation noise on
-$K=\sqrt d\, B$ and losses $f_t(y/\sqrt d)$. Regret is unchanged,
-$B\subseteq K\subseteq 2dB$ and their parameter
-$M=\max\{d^{-1/2},\EE\pi_K(U)\}$ equals $d^{-1/2}$ because the gauge
-$\pi_K$ is constant on the unit sphere, where $U$ is uniform.
-Their high-probability bound then gives
-$O(d^{3/2}\sqrt T\log^5(2dT))$ in expectation, using failure probability
-$1/(2T)$ for $T\ge2$ and $R_T\le T$. He and Zhang~\cite[Theorem~1]{HZ}
-on the ball obtain $O(d L^{3/2}\sqrt{(d+L)T})$ in expectation for
-$L=\log(e dT)$, by taking failure probability $(T+1)^{-2}$. Both results
-allow adaptive losses. See also the oracle model of~\cite[Theorem~1.2]{MT}.
-Our upper bound uses obliviousness and gives no running-time guarantee.
-For the short policy, Flaxman, Kalai and McMahan~\cite[Theorems~1--2]{FKM}
-distinguish bounded from Lipschitz losses.
-Lattimore~\cite[Assumption~6.1 and Theorem~6.13]{LatBook} gives
-$1+4(\vartheta\log T)^{1/4}\sqrt d\,T^{3/4}$ with constant barrier
-parameter $\vartheta$ available on the ball. We avoid the logarithm
-by matching the sampling and smoothing densities.
-
-\paragraph{Stochastic upper comparisons.}
-Lattimore and Gy\"orgy~\cite[Theorem~1]{LG} develop second-order
-Gaussian updates for unconstrained Lipschitz optimization with
-conditionally subgaussian noise. Our stochastic argument builds most
-directly on mt0-svg~\cite{MS}. Theorem~1.1 there gives the exponent
-$17/12$ for a 1-Lipschitz objective with independent centered
-unit-subgaussian noise, possibly with different laws by round.
-Theorem~10.1 and Lemma~10.2 treat bounded i.i.d.\ 1-Lipschitz fields
-against the realized optimum. That work already discusses the power
-$11/3$ and comparison to adaptive adversaries. Its field result would
-suffice for the restricted stochastic side of Corollary~\ref{cor:gap}.
-
-We adapt the stage reduction, Gaussian frame and width proof,
-free energy, perspective filter, randomized levels and acceleration
-of~\cite[Sections~2--8 and Appendices~C, D, F]{MS}. Rescaling by a
-Lipschitz constant on a shrunken ball could lose a power of the target
-precision. Instead we use the radial extension of~\cite[Section~3]{FHM},
-differentiate its known penalty exactly, and normalize updates on which
-that penalty is large. A convex cutoff and a signed Gaussian read replace
-the paired probes and variance calibration in~\cite{MS}. This argument
-needs bounded observations. It does not cover arbitrary subgaussian noise.
-
-The exponent in Theorem~\ref{thm:stoch} has since been improved for both
-bounded models, first to $17/12-1/(6\cdot10^{10})$ by Wu and
-Peng~\cite[Theorem~1.1]{Below}, then to
-$\alpha=(345+\sqrt2)/246$ by Peng and Wu~\cite[Theorem~1.1]{Contracted}.
-Using the latter result in the division in Corollary~\ref{cor:gap}
-gives a separation for every fixed horizon power $p>4\alpha-2$
-(about $3.633$), with saving
-$\min\{(p-4\alpha+2)/4,3/2-\alpha\}$ up to logarithms.
-Only this sharper comparison invokes that theorem.
+We adapt its stages, Gaussian frame and width estimate, free energy,
+perspective filter, randomized levels and acceleration
+\cite[Sections~2--8, Appendices~C, D, F]{MS}. Rescaling by an interior
+Lipschitz constant can cost a power of the target precision. We
+differentiate the known radial penalty of~\cite[Section~3]{FHM} exactly
+and normalize large-penalty updates. A convex cutoff and signed Gaussian
+read replace paired probes and variance calibration. This requires
+bounded observations and leaves general subgaussian noise outside our scope.
 
 \section{One-point estimates and bounded observations}\label{sec:tools}
 \subsection{Smoothing with the law of the play}\label{sec:short}
 
-We use one-point descent in the spirit of Flaxman, Kalai and
-McMahan~\cite{FKM}. A density that vanishes quadratically at the boundary
-lets us differentiate the very average whose cost the learner pays.
+For one-point descent~\cite{FKM}, choose a density vanishing quadratically
+at the boundary. The expected loss of the play is then the very function
+whose gradient we estimate.
 
 \begin{proof}[Proof of Theorem~\ref{thm:short}]
 Fix $0<\delta<1$. Draw $U$ with density
@@ -581,11 +558,10 @@ No continuity of the policy or coupling of realized histories is needed.
 \section{Sequential tests on a hidden graph}\label{sec:graph}
 
 We prove the lower bounds of Theorems~\ref{thm:frontier} and~\ref{thm:prob}.
-Each scalar observation can carry two kinds of information. A matrix
-can be learned once and used in many blocks. A direction learned in one
-block will be of no use in estimating the next direction. We first give
-the experiment in which this distinction is exact. We then change the
-losses to give them a common minimum.
+In the auxiliary experiment the matrix score persists across blocks
+while the direction score starts afresh. Lemma~\ref{lem:stopping}
+combines their bounds. Section~\ref{sec:change} transfers its observable
+event to losses with a common minimum.
 
 \subsection{One stage and its auxiliary experiment}\label{sec:aux}
 Write $k=\lfloor d/2\rfloor$. Use the first $2k$ coordinates, in two
@@ -1059,10 +1035,21 @@ For any policy the supremum over deterministic sequences dominates
 the average under this law. Taking $\lambda$ small and fixed in
 \eqref{eq:tailstage} gives the asserted expectation lower bound.
 
+\paragraph{The remaining transition.}
+At $T=d^4$, a single stage with $M\asymp T$ and $b\asymp d^{-1/2}$
+requires $\tau\lesssim d^{-1/2}$ by the second budget in~\eqref{eq:budgets}.
+Since $s_P=2^{P-1}b/\tau$ is bounded, $P=O(1)$. The first budget
+then requires $Q\lesssim d^{-1/2}$, whereas our common comparator
+uses $Q\gtrsim\sqrt{\log d/d}$.
+
+For $T=d^4 L_d^a$ and fixed $a>-2/3$, $\log_+(T/T_c)=(a+2/3)\log L_d$ and
+$\mathcal R_d(T)/(d^{3/2}\sqrt T)$ tends to zero. At
+$T=T_c\exp((L_d\ell_d)^{1/3})$ it stays bounded away from zero.
+Can every policy on the unit ball be forced to incur expected regret
+of order $d^{7/2}$ already at $T=d^4$?
+
 \subsection{One block and independent fields}\label{sec:onegraph}
-One block of the graph experiment also recovers the stochastic lower
-rate in~\cite[Corollary~2]{Smooth}. We give the specialization to make
-the difference between the two games explicit.
+One block recovers the bounded stochastic rate of~\cite[Corollary~2]{Smooth}.
 Use $H=R=1$, $m=P=1$, $n=T$, $a=1/8$, $Q=16$, and set
 \[
  \tau=\min\{1/256,\max(\sqrt k\,T^{-1/4},k^{-1/3})\},\qquad
@@ -1103,17 +1090,12 @@ minimax lower bounds with uniqueness imposed.
 
 \section{A long-horizon upper bound on the ball}\label{sec:long}
 
-This section proves the long-horizon oblivious upper bound of Theorem~\ref{thm:frontier}.
-Its logarithm measures the excess of the horizon above $d^4$.
-We use the information-ratio approach of Russo and Van Roy~\cite{RV}
-and build on the finite-prior argument of
-Lattimore~\cite[Theorem~2 and Appendix~A]{Lat}. Two
-estimates are needed. A prior can give a rare outcome a large gain at
-a distant point, so a single covariance normalization can be expensive.
-We first normalize within groups of similar gains. To sum over rounds,
-we keep the entropy of a coarse location and charge the remaining
-uncertainty to motion of a conditional mean. The method uses finite
-minimax and makes no computational claim.
+For the long-horizon upper bound of Theorem~\ref{thm:frontier} we
+combine the information ratio of Russo and Van Roy~\cite{RV} with
+Lattimore's finite-prior argument~\cite[Theorem~2 and Appendix~A]{Lat}.
+A rare outcome can have large gain far away, making a single covariance
+normalization expensive. We normalize within groups of comparable gains,
+then sum the entropy and squared movement bounds in Section~\ref{sec:pay}.
 
 \subsection{An integration formula for a finite cloud}\label{sec:cloud}
 Let $u_i$ be points of a compact convex set $K$ in the open ball with
@@ -1408,43 +1390,16 @@ at most $T^{-3}$. Changing the losses and the comparator on the net
 costs at most $2T^{-3}$ on agreement, and disagreement costs at most
 $2T$ times its probability. This proves the claimed minimax upper bound.
 
-\section{The remaining transition}
-At $T=d^4$, a single stage with $M\asymp T$ and $b\asymp d^{-1/2}$
-requires $\tau\lesssim d^{-1/2}$ by~\eqref{eq:budgets}. Bounded slopes
-then allow only a constant number of phases, so the first inequality
-requires $Q\lesssim d^{-1/2}$. Our control of the common comparator
-uses $Q\gtrsim\sqrt{\log d/d}$. This limits the construction.
-
-For $T=d^4 L_d^a$ and fixed $a>-2/3$, the ratio
-$\mathcal R_d(T)/(d^{3/2}\sqrt T)$ tends to zero. At
-$T=T_c\exp((L_d\ell_d)^{1/3})$ it stays bounded away from zero.
-Can every policy on the unit ball be forced to incur expected regret
-of order $d^{7/2}$ already at $T=d^4$?
-
-\clearpage
 \appendix
 \section{An elementary lower bound with explicit constants}\label{sec:lower}
 
-In block $i$ an unknown unit vector $h_i$ specifies which actions have
-small loss. The successive vectors are orthogonal. Our aim is to make
-each new vector hard to estimate while ensuring that a fixed comparator
-$x_*=\sum_i\alpha_i h_i$ attains all the minima.
+In block $i$ a radial penalty prevents a learner from amplifying a weak
+signal along a hidden unit vector $h_i$. A cap cut from the dual ball
+lets the single comparator $x_*=\sum_i\alpha_i h_i$ attain every
+minimum. We estimate each direction with the cap removed, then bound
+the information the cap reveals about future directions.
 
-A learner could amplify a small coefficient $\alpha_i$ by probing much
-farther from zero. A radial penalty stops this, but it may also penalize
-$x_*$ because of its later coordinates. Cutting a cap from the dual ball
-removes the penalty at $x_*$. The position of the cap depends on future
-directions, so we must control what the learner can infer about them.
-
-We first analyze an auxiliary experiment with an uncut radial penalty.
-We then estimate the relative entropy between the two joint laws.
-The contribution of a cap hit to this entropy is quadratic in the loss
-amplitude. At fixed $d$ this square is of order $1/T$ for large $T$.
-We can therefore tolerate occasional hits, even for an arbitrarily
-long interaction.
-
-The following proposition separates these two arguments from the choice of
-coordinates. Fix integers $d\ge4096$, $T\ge1$ and
+Fix integers $d\ge4096$, $T\ge1$ and
 $1\le m\le\min\{T,d/2\}$. For positive weights $\alpha_1,\ldots,\alpha_m$
 with $\sum_i\alpha_i^2\le1$, set
 \begin{equation}\label{eq:parameters}
@@ -1467,23 +1422,21 @@ there is a distribution over complete sequences of convex $[0,1]$-valued, $1/8$-
 \end{equation}
 \end{proposition}
 
-For large $T$ each block contributes on the scale $d\sqrt{T/m}$.
-We would like to take $m$ proportional to $d$. This is possible
-because~\eqref{eq:delta} compares $\alpha_i^2$ to the \emph{remaining}
-squared mass. We prove Proposition~\ref{prop:weighted} in
-Sections~\ref{sec:construction}--\ref{sec:transfer} and then choose
-the weights in Section~\ref{sec:weights}.
+Lemma~\ref{lem:geometry} gives the common minimum and masks distant
+queries. Lemma~\ref{lem:signs} bounds correlation in the uncut experiment,
+and Lemma~\ref{lem:rare} controls the cost of restoring the caps via
+\eqref{eq:joint}. For fixed dimension and weights, each cap hit costs
+at most $O(\gamma^2)$ in relative entropy, with $\gamma^2\asymp1/T$
+for large $T$. Thus each block can contribute on scale $d\sqrt{T/m}$
+with no horizon cutoff.
 
-For example, equal weights with $\alpha_i^2=1/m$ give a first tail
-ratio $\alpha_1^2/R_1^2=1/(m-1)$ when $m>1$. For $m$ proportional
-to $d$, the first exponential in~\eqref{eq:delta} then stays bounded
-away from zero. With $\alpha_i^2=q(1-q)^{i-1}$ the corresponding ratio
-in \emph{every} nonfinal block is at least $q/(1-q)$. Taking $q$ of
-order $\log d/d$ now makes all these exponentials small. The cost of
-this choice is visible in the other parameter in~\eqref{eq:weighted},
-the smallest coordinate $a$.
+The choice in Section~\ref{sec:weights} hinges on \emph{remaining}
+mass. For equal weights and $m>1$, $\alpha_1^2/R_1^2=1/(m-1)$, so the
+first exponential in~\eqref{eq:delta} stays bounded away from zero for
+$m\asymp d$. For $\alpha_i^2=q(1-q)^{i-1}$ every nonfinal ratio is at
+least $q/(1-q)$. Taking $q\asymp\log d/d$ makes the exponentials small
+even for $m\asymp d$, at a cost in the smallest coordinate $a$.
 
-\newpage
 \subsection{One comparator for all the blocks}\label{sec:construction}
 
 Split the rounds into $m$ deterministic consecutive blocks whose lengths
@@ -1566,8 +1519,7 @@ radial term in~\eqref{eq:null} dominates even the largest possible affine term.
 
 \subsubsection{Bounded losses and the static benchmark}
 
-For $s\in[0,1/2]$ write $g_s(u)=u+su(1-u)$ and let $\nu_s$ be the law
-of $g_s(U)$ for a uniform $U$ on $[0,1]$. Our actual loss at time $t$ is
+With the channel $g_s$ and law $\nu_s$ of Section~\ref{sec:channel}, set
 \begin{equation}\label{eq:loss}
  f_t(y)=g_{\gamma F_{i(t)}(y)}(U_t)
        =U_t+\gamma U_t(1-U_t)F_{i(t)}(y).
@@ -1607,11 +1559,10 @@ into point masses that need not coincide.
 
 \subsection{Estimating one direction in the null experiment}\label{sec:null}
 
-Under $\QQ$, the history on entering block $i$ is a function of the seed,
-earlier rows and earlier uniforms. Conditional on the seed, the earlier rows
-and this history, $\sigma_i$ is still uniform and the uniforms in the block
-are fresh. We make no such assertion under $\PP$. First we quantify how
-quickly a policy can correlate its queries with a fresh sign row.
+Under $\QQ$, the entry history in block $i$ depends only on the seed,
+earlier rows and earlier uniforms. Given this history, seed and earlier
+rows, $\sigma_i$ is uniform and the block uniforms are fresh. This
+argument is specific to $\QQ$.
 
 \begin{lemma}[Adaptive sign estimation]\label{lem:signs}
 Let $\sigma$ be uniform on $\{-1,1\}^p$, and let $\sigma^{(j)}$ flip its
@@ -1728,10 +1679,9 @@ divergence at a given history.
 
 \subsection{Controlling what the caps reveal}\label{sec:transfer}
 
-The null law allowed us to start each block with a fresh row. In the actual
-experiment, earlier observations can convey information about that row.
-We bound the cost of this discrepancy under the null law, where a query may
-depend on the current row but cannot exploit rows not yet used.
+Under $\PP$, earlier observations may reveal later rows. We estimate
+the discrepancy under $\QQ$, where a query can exploit the current row
+but has no information about future rows.
 
 \begin{lemma}[A cap at a predictable query]\label{lem:rare}
 For each $t$ in block $i$,
@@ -1998,24 +1948,18 @@ infimum gives expected cost at most $.04G$ for the output and
 $O(d^2/G^3)=O(d^{7/3}/G)$ total cost, enough by Markov's inequality.
 Henceforth $G\le d^{-1/6}$, so $h\le.01$.
 
-\paragraph{Why two scales?}
-The first task is to put a low-cost Gaussian cloud around a suitable
-center. Section~\ref{sec:frame} constructs the affine coordinates so
-that the comparator is within distance $D$ and a low sublevel set has
-small Gaussian width. Rescaling distances by $R$ puts the comparator
-within radius $K$. At this radius we can afford order $K$ accelerated
-steps, but not a gradient estimate accurate to $1/K$ in every direction.
-Instead, the sampler of Section~\ref{sec:sampler} controls inner products
-with points of the low sublevel set and with one specified line.
-Section~\ref{sec:filter} uses cheaper, coarser smoothing to turn this
-directional control into the two inequalities needed by acceleration.
-One last chain returns an average. For orientation, the three contributions
-to the expected cost, up to powers of $L$, will be
-\[
- \underbrace{d^3/h}_{\text{frame}}\quad+\quad
- \underbrace{K d R^2\kappa^2/G}_{\text{fine chains}}\quad+\quad
- \underbrace{K^2 d R^2/h}_{\text{coarse filters}} .
-\]
+\paragraph{Two scales.}
+The frame~\eqref{eq:frame} puts the comparator within distance $D$
+and controls the Gaussian width of a low sublevel set. In units of $R$
+the radius is $K$. We can afford order $K$ accelerated steps, but
+estimating the gradient to accuracy $1/K$ in norm is too costly.
+The fine sampler controls inner products on that set and one line
+in~\eqref{eq:force}. Coarser smoothing gives the filter bounds
+\eqref{eq:lead}, \eqref{eq:alignment} and~\eqref{eq:estimate} used in
+the drift~\eqref{eq:drift}. One final chain returns an average.
+In~\eqref{eq:cost} the three terms, for the frame, fine chains
+and coarse filters respectively, all have order
+$\widetilde O(d^{17/6}/G)$.
 
 We specify absolute powers of $L$ for slack. Throughout, $O(\cdot)$ has
 absolute constants independent of $C_0$ once it is sufficiently large.
@@ -2028,19 +1972,18 @@ $L,d/G$. This convention also covers $d=1$.
 
 \subsection{Removing the boundary from the unknown part}
 Let $\delta=10^{-5}G$, $b_0=1-\delta$, $r(x)=\max(1,|x|/b_0)$,
-$\pi x=x/r(x)$, $P(x)=2(r(x)-1)/\delta$. We use the extension of
-Fokkema, van der Hoeven, Lattimore and Mayo~\cite[Section~3, pp.~6--7]{FHM}, given by
+$\pi x=x/r(x)$ and $P(x)=2(r(x)-1)/\delta$. Use the radial extension
+of~\cite[Section~3, pp.~6--7]{FHM},
 \begin{equation}\label{eq:extension}
 e(x)=r(x)f(\pi x)+P(x),\qquad f_0=\min_{b_0 B} f .
 \end{equation}
-Specifically, their Lemma~4 uses one copy of $(\pi_+-1)/\epsilon$.
-The subsequent paragraph ``Extension and the regret'' uses two. With
-$K=B$, $\epsilon=\delta$ and $\pi_+=r$, the latter is exactly
-\eqref{eq:extension}. See also Lattimore~\cite[Eq.~(10.6)]{LatBook} and
-Bakhtiari, Jamieson, Lattimore and Ratliff~\cite[Section~3, Lemma~1]{BJLR}.
-He and Zhang~\cite[Eq.~(5)]{HZ} use the same formula and credit the latter
-authors. The extension in~\cite[Lemma~2.2]{MS} adds a radial
-correction to the unscaled value at the projection onto $B$.
+For $K=B$, $\epsilon=\delta$, $\pi_+=r$, the paragraph \emph{Extension
+and the regret} there uses two copies of $(\pi_+-1)/\epsilon$, as
+in~\eqref{eq:extension}, and Lemma~4 uses one. See also
+\cite[Eq.~(10.6)]{LatBook} and~\cite[Section~3, Lemma~1]{BJLR},
+credited for the same formula in~\cite[Eq.~(5)]{HZ}.
+In~\cite[Lemma~2.2]{MS} the radial correction is added to the
+unscaled value at the projection onto $B$.
 
 The restriction of $f$ to $b_0 B$ is $1/\delta$-Lipschitz. To see this, continue a
 chord distance $\delta$ past either endpoint and compare secant slopes.
@@ -2807,8 +2750,13 @@ and the dual block is $r\mathcal P''(q)\ge r_0\ge\omega\sigma_q$.
 This calculation on the cone uses convexity on its segments and $r>0$.
 Add the variational inequality at $x^*$.
 
-\paragraph{One accuracy.} Start at $x_0=(0,r_0,0)$. Choose the fixed constant
-$B_*=10^{18}$, so~\eqref{eq:normfilter} and $q\in[0,2]$ imply $\|x^*-x_0\|_s<B_*/4$.
+\paragraph{One accuracy.}
+Start at $x_0=(0,r_0,0)$ and fix $B_*=10^{18}$.
+Since $r\ge r_0$, $\sigma_q\le1$ and $q\in[0,2]$,
+\eqref{eq:normfilter} and the triangle inequality give
+\[
+ \|x^*-x_0\|_s\le M_a+(M_a+2)/\sqrt\omega+2 < B_*/4 .
+\]
 Stop if $\|x_i-x_0\|_s>B_*$, including a check at termination. While
 running, $r\le B_*+1$, and a deterministic bound is
 \[
@@ -3053,10 +3001,8 @@ $O(\sqrt d L^6)$ fine chains. Thus the stage estimate allows $L^{214}$
 in their cost before repetition. The resulting crossover may be extremely large.
 The output cost on a bad preliminary event is bounded by
 one and its probability is at most $G$. This proves Lemma~\ref{lem:stage}.
-The point of the two scales is
-that the large number of projection-like operations can use the more
-expensive points of level $h$ with many fewer samples, while the actual
-force estimates only pay level $G$ on average.
+The coarse filter uses fewer samples at cost scale $h$, leaving
+the fine force estimates at average cost scale $G$.
 
 \section{From one stage to expected pseudo-regret}\label{sec:pseudoregret}
 
@@ -3107,6 +3053,40 @@ term is at most $2+\sqrt{2T\log M}$, absorbed in~\eqref{eq:stoch}.
 The independent fields at fixed net points are essential to this argument.
 A scalar conditional mean alone supplies no such comparison. This proves
 Theorem~\ref{thm:stoch}.
+
+\section*{A sharper threshold under an external bound}
+
+For both bounded models of Theorem~\ref{thm:stoch}, Wu and
+Peng~\cite[Theorem~1.1]{Below} report the exponent $17/12-1/(6\cdot10^{10})$.
+The following comparison alone assumes the subsequent improvement.
+It lies outside the Lean~4 archive.
+
+\begin{conditional}
+Assume the i.i.d.\ field bound of Peng and Wu~\cite[Theorem~1.1]{Contracted}
+against the realized comparator in~\eqref{eq:model},
+$S_d(T)=\widetilde O(d^\alpha\sqrt T)$ with $\alpha=(345+\sqrt2)/246$.
+For fixed
+$p>4\alpha-2=(444+2\sqrt2)/123\approx3.633$ and $T=\lceil d^p\rceil$,
+\[
+ \frac{S_d(T)}{A_d^{\rm c}(T)}
+ =\widetilde O_p\!\left(d^{-\min\{(p-4\alpha+2)/4,\,3/2-\alpha\}}\right).
+\]
+\end{conditional}
+
+\begin{proof}
+Since $T\ge d^2$, the linear term in~\eqref{eq:all} is at least
+$\sqrt d\,T^{3/4}$. Dividing the assumed bound by the other two
+terms gives, up to logs, the maximum of
+$(d^{4\alpha-2}/T)^{1/4}$ and $d^{\alpha-3/2}$. As $\alpha<3/2$,
+both exponents in $d$ are negative precisely for $p>4\alpha-2$.
+This is the threshold for this comparison only.
+\end{proof}
+
+The same preprint reports the exponent $\alpha$ for the scalar model
+and treats bounded-feedback lower bounds in its Section~8.
+
+\paragraph{Author contributions and use of AI.}
+Qian Peng and Peiwei Wu conceived the research program, shaped the mathematical framework and proof strategy, reviewed and revised the manuscript and the Lean 4 formalization scope, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, Lean 4 formalization, verification scripting, and manuscript drafting.
 
 \begin{thebibliography}{99}
 \raggedright

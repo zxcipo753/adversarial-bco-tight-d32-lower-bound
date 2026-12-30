@@ -630,6 +630,14 @@ def symbolic_checks():
     assert sp.simplify(coarse - fine - difference) == 0
     print("PASS SymPy: score, channel, reciprocal, perspective, dyadic coupling")
 
+    # Only the algebra of the conditional comparison, given its hypothesis.
+    alpha = (345 + sp.sqrt(2)) / 246
+    threshold = 4 * alpha - 2
+    assert sp.simplify(threshold - (444 + 2 * sp.sqrt(2)) / 123) == 0
+    assert 2 < threshold < sp.Rational(11, 3) and alpha < sp.Rational(3, 2)
+    assert sp.simplify((4 - threshold) / 4 - (sp.Rational(3, 2) - alpha)) == 0
+    print("PASS SymPy: conditional threshold algebra only")
+
 
 def unit_rows(rng, count, dim):
     vectors = rng.standard_normal((count, dim))
@@ -1108,6 +1116,9 @@ def constants_checks():
             assert blocks >= min(dim / 256, capacity * (1 + log_ratio) / 8)
     assert 100 * math.sqrt(108) * 1e-4 < .25
     assert 1e-6 + 2 * 1002 * 1e-11 <= 2e-6
+    # Distance to the filter saddle in the weighted norm, with omega = 10^-22.
+    max_input, radius = 1000, 10**18
+    assert 4 * (max_input + (max_input + 2) * 10**11 + 2) < radius
     assert math.sqrt(2 * (202 + 203**2)) < 300
     assert .5 + 2.5 * math.sqrt(64 * 101) < 203
     assert Fraction(1, 8) + Fraction(1, 32) + Fraction(1, 64) <= Fraction(1, 4)
@@ -1122,6 +1133,28 @@ def constants_checks():
     assert half + 3 * Fraction(3, 4) == Fraction(11, 4)
     assert 4 * (max(powers) / 2 - half) == Fraction(11, 3)
     print(f"Transition and constants: drift/K <= {drift:.9g}, all three prices d^(17/6), exponent gap 1/12")
+
+
+def separation_checks():
+    """Divide the stochastic rate by each of the three terms in (3)."""
+    beta, cutoff, gap = Fraction(17, 12), Fraction(11, 3), Fraction(1, 12)
+    for p in (cutoff, cutoff + Fraction(1, 100), Fraction(15, 4),
+              Fraction(4), Fraction(9, 2), Fraction(5)):
+        epsilon = p - cutoff
+        upper = beta + p / 2
+        lower = (p, Fraction(1, 2) + 3 * p / 4, Fraction(3, 2) + p / 2)
+        exponents = tuple(upper - power for power in lower)
+        assert exponents == (-Fraction(5, 12) - epsilon / 2, -epsilon / 4, -gap)
+        assert max(exponents) == -min(epsilon / 4, gap)
+        assert (max(exponents) < 0) == (p > cutoff)
+
+    # p = 15/4 below the fourth power, with and without rounding.
+    for dim in (4096, 4097):
+        target = dim**15
+        horizon = 1 + math.isqrt(math.isqrt(target - 1))
+        assert (horizon - 1)**4 < target <= horizon**4 <= dim**19
+        assert (horizon**4 == target) == (dim == 4096)
+    print("Separation: cutoff 11/3, saving min(epsilon/4, 1/12), exact and rounded horizons")
 
 
 def main():
@@ -1157,6 +1190,7 @@ def main():
     acceleration_checks(draws)
     exceptional_path_checks()
     constants_checks()
+    separation_checks()
     print('All local checks passed. Finite tests are not the universal proof.')
 
 
